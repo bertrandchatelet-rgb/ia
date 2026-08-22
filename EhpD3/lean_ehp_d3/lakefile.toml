@@ -1,0 +1,14 @@
+name = "lean_ehp_d3"
+version = "0.1.0"
+defaultTargets = ["lean_ehp_d3"]
+
+[[require]]
+name = "mathlib"
+path = "/home/vagrant/lean_deps/mathlib4"
+
+[[lean_lib]]
+name = "LeanEhpD3"
+
+[[lean_exe]]
+name = "lean_ehp_d3"
+root = "Main"

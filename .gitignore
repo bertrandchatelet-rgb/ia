@@ -7,4 +7,6 @@ PlantVSDisease/**/*.py[cod]
 PlantVSDisease/.ipynb_checkpoints/
 
 # Office documents
-*.odt
+*.odt.lake/
+*.olean
+__pycache__/
