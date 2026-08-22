@@ -1,5 +1,7 @@
 # Erdős–Herzog–Piranian conjecture — proof for $d=3$
 
+**Author:** Bertrand Chatelet
+
 Self-contained document: only the **retained demonstrative chain** for the case $d=3$
 (critical-on-$E$ family), citing the domain reduction.
 
@@ -18,6 +20,8 @@ Self-contained document: only the **retained demonstrative chain** for the case 
 | **VI** | Quadratures |
 | **VII** | V2, V3, constants, closure |
 | **Appendix A** | Supporting Python scripts in `python/` (a posteriori checks) |
+| **Appendix B** | Lean 4 formalization and verification |
+| **Appendix C** | Public repository |
 
 ---
 
@@ -2851,6 +2855,18 @@ Reading `LeanEhpD3/Conjecture.lean`:
 
 ---
 
+# Appendix C — Public repository
+
+The materials of this directory (analytic write-up, Python scripts, Lean project)
+are published at:
+
+**https://github.com/bertrandchatelet-rgb/ia/tree/main/EhpD3**
+
+See also the repository [`README.md`](README.md) in this folder.
+
+---
+
 # End of document
 
 *Chain retained: cited reduction (I) → $L_0$ (II) → $G+D$ (III) → $(\star)$ (IV) → V1 (V) → quadratures (VI) → V2/V3/constants (VII).*
+*Author: Bertrand Chatelet.*
