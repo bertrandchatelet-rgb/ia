@@ -7,7 +7,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
+import Mathlib.Data.Real.Pi.Bounds
 import LeanEhpD3.BetaBound
+import LeanEhpD3.BetaBoundUpper
 
 /-!
 # Gamma representation of `B(1/2,2/3)` and `B(5/6,2/3)`
@@ -431,5 +433,99 @@ theorem half_B16_eq_three_pi_div_Beta :
       _ = 6 * π * Real.Gamma ((1 : ℝ) / 6) * Real.Gamma ((2 : ℝ) / 3) := by rw [hπ]
       _ = 3 * π * 2 * Real.Gamma ((2 : ℝ) / 3) * Real.Gamma ((1 : ℝ) / 6) := by ring
   linarith
+
+/-- Lemma β: `B(1/6,1/2) = B(1/2,1/6) = 6π / B`. -/
+theorem B16_eq_six_pi_div_Beta : B16 = (6 : ℝ) * π / Beta := by
+  have h := half_B16_eq_three_pi_div_Beta
+  have hBne : Beta ≠ 0 := ne_of_gt (lt_of_lt_of_le (by norm_num) Beta_ge)
+  field_simp [hBne] at h ⊢
+  linarith
+
+/-- Certified lower bracket `B(1/6,1/2) ≥ 7.27`, from `π > 3.141592` and `B ≤ 2.591`. -/
+theorem B16_ge : (727 : ℝ) / 100 ≤ B16 := by
+  have hπ : (3141592 : ℝ) / 1000000 < π := by
+    have := Real.pi_gt_d6
+    norm_num at this ⊢
+    exact this
+  have hB := Beta_le
+  have hBpos : (0 : ℝ) < Beta := lt_of_lt_of_le (by norm_num) Beta_ge
+  have hπpos : (0 : ℝ) < π := pi_pos
+  have hnum : (6 : ℝ) * ((3141592 : ℝ) / 1000000) < (6 : ℝ) * π :=
+    mul_lt_mul_of_pos_left hπ (by norm_num)
+  have hfrac :
+      (6 : ℝ) * ((3141592 : ℝ) / 1000000) / ((2591 : ℝ) / 1000) <
+        (6 : ℝ) * π / Beta := by
+    exact (div_lt_div_iff₀ (by norm_num : (0 : ℝ) < (2591 : ℝ) / 1000) hBpos).mpr
+      (by nlinarith [hnum, hB, hBpos, hπpos])
+  have hbound :
+      (727 : ℝ) / 100 ≤
+        (6 : ℝ) * ((3141592 : ℝ) / 1000000) / ((2591 : ℝ) / 1000) := by
+    norm_num
+  have : (727 : ℝ) / 100 < B16 := by
+    rw [B16_eq_six_pi_div_Beta]
+    exact lt_of_le_of_lt hbound hfrac
+  exact this.le
+
+/-! ## Lemma β — `B(3/2,2/3) = (3/7)B` and `B(5/2,2/3) = (27/91)B` -/
+
+theorem Gamma_thirteen_sixths :
+    Real.Gamma ((13 : ℝ) / 6) = ((7 : ℝ) / 6) * Real.Gamma ((7 : ℝ) / 6) := by
+  have h := Real.Gamma_add_one (s := (7 : ℝ) / 6) (by norm_num)
+  have : (7 : ℝ) / 6 + 1 = (13 : ℝ) / 6 := by ring
+  rwa [this] at h
+
+theorem Gamma_five_halves :
+    Real.Gamma ((5 : ℝ) / 2) = ((3 : ℝ) / 2) * Real.Gamma ((3 : ℝ) / 2) := by
+  have h := Real.Gamma_add_one (s := (3 : ℝ) / 2) (by norm_num)
+  have : (3 : ℝ) / 2 + 1 = (5 : ℝ) / 2 := by ring
+  rwa [this] at h
+
+theorem Gamma_nineteen_sixths :
+    Real.Gamma ((19 : ℝ) / 6) = ((13 : ℝ) / 6) * Real.Gamma ((13 : ℝ) / 6) := by
+  have h := Real.Gamma_add_one (s := (13 : ℝ) / 6) (by norm_num)
+  have : (13 : ℝ) / 6 + 1 = (19 : ℝ) / 6 := by ring
+  rwa [this] at h
+
+/-- Gamma form of `B(3/2,2/3)`. -/
+theorem B32_Gamma :
+    Real.Gamma ((3 : ℝ) / 2) * Real.Gamma ((2 : ℝ) / 3) / Real.Gamma ((13 : ℝ) / 6) =
+      ((3 : ℝ) / 7) * Beta := by
+  have hB := Beta_eq_Gamma
+  have h32 := Gamma_three_halves
+  have h13 := Gamma_thirteen_sixths
+  have hG12n : Real.Gamma ((1 : ℝ) / 2) ≠ 0 :=
+    ne_of_gt (Real.Gamma_pos_of_pos (by norm_num))
+  have hG76n : Real.Gamma ((7 : ℝ) / 6) ≠ 0 :=
+    ne_of_gt (Real.Gamma_pos_of_pos (by norm_num))
+  have hG23n : Real.Gamma ((2 : ℝ) / 3) ≠ 0 :=
+    ne_of_gt (Real.Gamma_pos_of_pos (by norm_num))
+  have hG13n : Real.Gamma ((13 : ℝ) / 6) ≠ 0 :=
+    ne_of_gt (Real.Gamma_pos_of_pos (by norm_num))
+  rw [hB, h32, h13]
+  field_simp [hG12n, hG76n, hG23n, hG13n]
+  ring
+
+/-- Gamma form of `B(5/2,2/3)`. -/
+theorem B52_Gamma :
+    Real.Gamma ((5 : ℝ) / 2) * Real.Gamma ((2 : ℝ) / 3) / Real.Gamma ((19 : ℝ) / 6) =
+      ((27 : ℝ) / 91) * Beta := by
+  have hB := Beta_eq_Gamma
+  have h32 := Gamma_three_halves
+  have h52 := Gamma_five_halves
+  have h13 := Gamma_thirteen_sixths
+  have h19 := Gamma_nineteen_sixths
+  have hG12n : Real.Gamma ((1 : ℝ) / 2) ≠ 0 :=
+    ne_of_gt (Real.Gamma_pos_of_pos (by norm_num))
+  have hG76n : Real.Gamma ((7 : ℝ) / 6) ≠ 0 :=
+    ne_of_gt (Real.Gamma_pos_of_pos (by norm_num))
+  have hG23n : Real.Gamma ((2 : ℝ) / 3) ≠ 0 :=
+    ne_of_gt (Real.Gamma_pos_of_pos (by norm_num))
+  have hG13n : Real.Gamma ((13 : ℝ) / 6) ≠ 0 :=
+    ne_of_gt (Real.Gamma_pos_of_pos (by norm_num))
+  have hG19n : Real.Gamma ((19 : ℝ) / 6) ≠ 0 :=
+    ne_of_gt (Real.Gamma_pos_of_pos (by norm_num))
+  rw [hB, h52, h32, h19, h13]
+  field_simp [hG12n, hG76n, hG23n, hG13n, hG19n]
+  ring
 
 end LeanEhpD3.GammaBeta

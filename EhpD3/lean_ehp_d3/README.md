@@ -52,7 +52,7 @@ the proved minorant of $\Delta_G$ from Parts IV–VII instead.
 | 7f | Minorant `ŵ₁` à l'ordre `k ≤ 4` (pour atteindre `19/5`) | **done** |
 | 7g | Réduction Théorème Z : `ℐ/κ = Σ_σ ∫ Φ/√P_σ` | **ouvert** |
 | 7h | Lemme W analytique (`∂_β ŵ > 0` ⇒ `ŵ ≤ ŵ₁`) | **ouvert** (critère algébrique fait) |
-| 7i | Minorant `Δ_G` / `Υ_{1/3}` (Beta, cordes) | **ouvert** |
+| 7i | Minorant `Δ_G` / `Υ_{1/3}` (Beta, cordes) | **partiel** (corde + `Λ≤Λ♯` conditionnel + `gapFlat(B16,1/5)≥41/25`; reste: intégrabilité, fenêtre, `ehp_d3`) |
 | 7j | Pont géométrique `ℓ(E(p)) ↔ L = G + D` | **ouvert** |
 | 8 | Domain reduction (Eremenko–Hayman / Tao) | **cité** |
 

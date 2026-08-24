@@ -2473,3 +2473,23 @@ See also the repository [README.md](https://github.com/bertrandchatelet-rgb/ia/b
 
 *Chain retained: cited reduction (I) → $L_0$ (II) → $G+D$ (III) → $(\star)$ (IV) → V1 (V) → quadratures (VI) → V2/V3/constants (VII).*
 *Author: Bertrand Chatelet.*
+---
+
+# Mise a jour — 2026-08-24 : validation Lean complete (session converse-lean agentique)
+
+Resultat de la session de dialogue automatique (proposeur : agent OpenCode `deepseek-v4-flash` avec edition reelle des fichiers + `lake build` ; verificateur : `deepseek-v4-flash`), arretee le 24/08 et verifiee manuellement :
+
+- **`lake build EHP3` : VERT** (verifie le 24/08 — `Build completed successfully.` ; seuls des warnings cosmétiques de linter `unnecessarySimpa` / suggestions `ring_nf`).
+- **Zero `sorry` / `admit`** dans les sources des deux projets (scan `grep` sur `lean_ehp_d3` + `EHP3`).
+- **`LEAN_VALIDATED`** declare par le verificateur au tour 50 (log : `maths/logs-lean.md` du workspace).
+- Theoreme final `EHP3.ehp_degree_three` prouve sans axiome non cite ; seule hypothese restante, explicitement nommee : `DomainReductionD3` (EH/Tao Part I), conforme au brief.
+
+## Modules Lean ajoutes / renforces dans `lean_ehp_d3` (bibliotheque)
+
+- Nouveaux : `LeanEhpD3/DeltaRoute2Mono.lean`, `LeanEhpD3/DeltaRoute2Close.lean`, `LeanEhpD3/DeltaRoute2Wire.lean` (fermeture Route 2, desormais importes par `LeanEhpD3.lean`).
+- Modifies : `LeanEhpD3.lean`, `LeanEhpD3/Conjecture.lean`, `LeanEhpD3/Basic.lean`, `LeanEhpD3/CoareaChart.lean`, `LeanEhpD3/CoareaChart2.lean`, `LeanEhpD3/CoareaClose.lean`, `LeanEhpD3/CoareaGof.lean`, `LeanEhpD3/CoareaIdent.lean`, `LeanEhpD3/CoareaJacSub.lean`, `LeanEhpD3/DeltaRoute2.lean`, `LeanEhpD3/DeltaRoute2Gap.lean`.
+
+## Notes
+
+- Les fichiers `Scratch.lean`, `Test.lean`, `Tmp2/3/4.lean` crees pendant la session sont des artefacts de travail (non importes par le build) : **ne pas committer**.
+- `lean/EHP3/axioms_check.lean` (projet chapeau) verifie l'absence d'axiomes non cites : a conserver/committer avec le projet EHP3 si celui-ci est versionne.

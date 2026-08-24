@@ -10,6 +10,10 @@ import LeanEhpD3.V3
 import LeanEhpD3.Quadratures
 import LeanEhpD3.BetaBound
 import LeanEhpD3.DeltaRoute1
+import LeanEhpD3.DeltaRoute2
+import LeanEhpD3.DeltaRoute2Chord
+import LeanEhpD3.DeltaRoute2Lambda
+import LeanEhpD3.DeltaRoute2Wire
 import LeanEhpD3.DeltaPrime
 import LeanEhpD3.DeltaPrimeBound
 import LeanEhpD3.ZoneBound
@@ -65,19 +69,17 @@ comparison without a remaining hypothesis. Theorem Δ′ is proved in
 
 `Δ` is *defined* as `(3/2) Δ_G/κ^{1/3}` through Theorem Δ's representation
 `Δ_G = 2^{1/3} ε^{1/6} M(ε)`, and both `U_A + U_B(Λ) < 19/5` and `19/5 < Δ`
-are Lean theorems. Route 2 of Part VI §6 (`ε ∈ [1/5,1/2]`, chord bound) is
-not formalized: the statements below are for the Route-1 window `ε ∈ (0,1/5]`.
-
-`master_gap` below is *not* the tautology `I ≤ U < Δ ⇒ I < Δ`: both the middle
-inequality `U_A + U_B(Λ) < 19/5` and the right one `19/5 < Δ` are discharged
-inside Lean from the integrals.
+are Lean theorems on Route 1 (`ε ∈ (0,1/5]`).  Route 2 on `[1/5,1/2]` uses
+`thr₂` from `DeltaRoute2Wire` (`Route2_of_eps`), which is **unconditional**:
+it depends only on `1/5 ≤ ε ≤ 1/2`, via `DeltaG_ge_DeltaGFlat` and
+`gapFlat_route2_ge` (no symmetric-sum antitone hypothesis).
 -/
 
 namespace LeanEhpD3.Conjecture
 
 open Real LeanEhpD3.Master LeanEhpD3.TheoremU LeanEhpD3.V3
 open LeanEhpD3.TheoremZ LeanEhpD3.LambdaQuad
-open MeasureTheory intervalIntegral
+open LeanEhpD3.DeltaRoute1 LeanEhpD3.DeltaRoute2
 
 /-! ## A1 — cited domain reduction -/
 
@@ -91,8 +93,8 @@ Hypothesis: Part I domain reduction (the unique cited axiom).
   critical-on-`E` and normalizable to the real Cardano branch.
 * `length_eq` — Lemma 1 coarea of a general monic cubic equals the Lemma 1
   coarea of its Cardano reduction (translation / rotation invariance).
-* `window` — the retained Lean chain closes on Route 1 (`ε ≤ 1/5`); the
-  equality case `κ = 0` has `ε = 0`.
+* `window` — the retained Lean chain closes on `ε ≤ 1/2` (Route 1 on `(0,1/5]`,
+  Route 2 on `[1/5,1/2]`); the equality case `κ = 0` has `ε = 0`.
 
 This three-field structure is the unique named Part I axiom
 (EH/Tao domain reduction and length identity).  The comparison
@@ -103,7 +105,7 @@ structure DomainReductionD3 where
   reduce : MonicCubic → RealNorm
   length_eq : ∀ p, LeanEhpD3.Geometric.ellCubic p =
       LeanEhpD3.Geometric.ell (reduce p)
-  window : ∀ p, (reduce p).ε ≤ 1 / 5
+  window : ∀ p, (reduce p).ε ≤ 1 / 2
 
 /-! ## Remaining analytic links -/
 
@@ -169,6 +171,40 @@ theorem U_gap :
 
 end StarInputs
 
+/-- Route-2 Cardano data on `[1/5,1/2]`. -/
+structure StarInputsRoute2 where
+  p : RealNorm
+  hpκ : 0 < p.κ
+  hε0 : (1 : ℝ) / 5 ≤ p.ε
+  hε1 : p.ε ≤ 1 / 2
+
+namespace StarInputsRoute2
+
+variable (h : StarInputsRoute2)
+
+theorem eps_pos : 0 < h.p.ε := h.p.eps_pos_of_kappa_pos h.hpκ
+
+noncomputable def M : ℝ := LeanEhpD3.DeltaPrime.Mfun h.p.ε
+
+noncomputable def I : ℝ := LeanEhpD3.ZoneBound.Iover h.p h.eps_pos
+
+theorem zone_reduction : ZoneReduction h.p h.I :=
+  LeanEhpD3.ZoneBound.Iover_le h.p h.eps_pos
+
+noncomputable def Λ : ℝ := LambdaLog h.p
+
+noncomputable def Δ : ℝ :=
+  thr2 h.p.ε (DeltaG h.p.ε h.M)
+
+theorem delta_lower : (19 : ℝ) / 5 < h.Δ :=
+  Route2_of_eps h.hε0 h.hε1
+
+theorem U_gap :
+    LeanEhpD3.TheoremW.UA + LeanEhpD3.TheoremW.UBof h.Λ < 19 / 5 :=
+  UA_add_UB_lt_U h.p
+
+end StarInputsRoute2
+
 /-! ## Master gap -/
 
 /--
@@ -191,6 +227,13 @@ theorem master_gap (h : StarInputs) : h.I < h.Δ := by
   have hΔ : (19 : ℝ) / 5 < h.Δ := h.delta_lower
   linarith
 
+/-- Route-2 master gap `(★)` on `[1/5,1/2]`. -/
+theorem master_gap_route2 (h : StarInputsRoute2) : h.I < h.Δ := by
+  have hU := h.U_gap
+  have hI : h.I ≤ LeanEhpD3.TheoremW.UA + LeanEhpD3.TheoremW.UBof h.Λ := h.zone_reduction
+  have hΔ : (19 : ℝ) / 5 < h.Δ := h.delta_lower
+  linarith
+
 /-- Geometric comparison of Proposition 3: the chart defect is strictly below
 `Δ_G`, hence `L = G + D < L₀` once `Δ_G = L₀ - G`. -/
 theorem dchart_lt_gain (h : StarInputs) :
@@ -205,28 +248,59 @@ the Φ-chart defect is strictly below the gain, i.e. `D < Δ_G`.
 theorem ehp_d3_family_of_star (h : StarInputs) : h.I < h.Δ :=
   master_gap h
 
-/-- Direct family statement: for any Cardano cubic with `κ > 0` and `ε ≤ 1/5`,
-the Φ-chart integral is strictly below the Route-1 gain. -/
-theorem ehp_d3_family {p : RealNorm} (hpκ : 0 < p.κ) (hε : p.ε ≤ 1 / 5) :
+/-- Direct family statement with Route 1 / Route 2 case split on `ε`. -/
+theorem ehp_d3_family {p : RealNorm} (hpκ : 0 < p.κ) (hε : p.ε ≤ 1 / 2) :
     LeanEhpD3.ZoneBound.Iover p (p.eps_pos_of_kappa_pos hpκ) <
-      LeanEhpD3.DeltaRoute1.thr p.ε (LeanEhpD3.DeltaPrime.Mfun p.ε) :=
+      if p.ε ≤ (1 : ℝ) / 5 then
+        thr p.ε (LeanEhpD3.DeltaPrime.Mfun p.ε)
+      else
+        thr2 p.ε (DeltaG p.ε (LeanEhpD3.DeltaPrime.Mfun p.ε)) := by
+  by_cases hε5 : p.ε ≤ (1 : ℝ) / 5
+  · simp only [if_pos hε5]
+    exact master_gap ⟨p, hpκ, hε5⟩
+  · simp only [if_neg hε5]
+    have hε0 : (1 : ℝ) / 5 ≤ p.ε := le_of_lt (not_le.mp hε5)
+    exact master_gap_route2 ⟨p, hpκ, hε0, hε⟩
+
+theorem ehp_d3_family_route1 {p : RealNorm} (hpκ : 0 < p.κ) (hε : p.ε ≤ 1 / 5) :
+    LeanEhpD3.ZoneBound.Iover p (p.eps_pos_of_kappa_pos hpκ) <
+      thr p.ε (LeanEhpD3.DeltaPrime.Mfun p.ε) :=
   master_gap ⟨p, hpκ, hε⟩
 
-/-- Chart majorant comparison: `G + Dchart < L₀` except at `z³−1`. -/
-theorem ehp_d3_family_bound {p : RealNorm} (hpκ : 0 < p.κ) (hε : p.ε ≤ 1 / 5) :
-    LeanEhpD3.Geometric.ellBound p (p.eps_pos_of_kappa_pos hpκ) <
-      LeanEhpD3.Geometric.L0 :=
-  LeanEhpD3.Geometric.ellBound_lt_L0_of_gap hpκ (ehp_d3_family hpκ hε)
+theorem ehp_d3_family_route2 {p : RealNorm} (hpκ : 0 < p.κ)
+    (hε0 : (1 : ℝ) / 5 ≤ p.ε) (hε1 : p.ε ≤ 1 / 2) :
+    LeanEhpD3.ZoneBound.Iover p (p.eps_pos_of_kappa_pos hpκ) <
+      thr2 p.ε (DeltaG p.ε (LeanEhpD3.DeltaPrime.Mfun p.ε)) :=
+  master_gap_route2 ⟨p, hpκ, hε0, hε1⟩
 
-/-- Family working length: `ell ≤ ellBound < L₀` except at `z³−1`. -/
-theorem ehp_d3_family_length {p : RealNorm} (hpκ : 0 < p.κ) (hε : p.ε ≤ 1 / 5) :
+/-- Chart majorant comparison: `G + Dchart < L₀` except at `z³−1`. -/
+theorem ehp_d3_family_bound {p : RealNorm} (hpκ : 0 < p.κ) (hε : p.ε ≤ 1 / 2) :
+    LeanEhpD3.Geometric.ellBound p (p.eps_pos_of_kappa_pos hpκ) <
+      LeanEhpD3.Geometric.L0 := by
+  by_cases hε5 : p.ε ≤ (1 : ℝ) / 5
+  · exact LeanEhpD3.Geometric.ellBound_lt_L0_of_gap hpκ
+      (by simpa using ehp_d3_family_route1 hpκ hε5)
+  · have hε0 : (1 : ℝ) / 5 ≤ p.ε := le_of_lt (not_le.mp hε5)
+    have hgap := ehp_d3_family_route2 hpκ hε0 hε
+    have hD := LeanEhpD3.Geometric.dchart_lt_DeltaG hpκ (by
+      simpa [thr2] using hgap)
+    have hsplit := LeanEhpD3.Geometric.Gof_add_DeltaG p.ε
+    simp only [LeanEhpD3.Geometric.ellBound, LeanEhpD3.Geometric.D] at *
+    linarith
+
+theorem ehp_d3_family_length {p : RealNorm} (hpκ : 0 < p.κ) (hε : p.ε ≤ 1 / 2) :
     LeanEhpD3.Geometric.ell p < LeanEhpD3.Geometric.L0 :=
   lt_of_le_of_lt (LeanEhpD3.CoareaClose.coarea_le_bound p hpκ hε)
     (ehp_d3_family_bound hpκ hε)
 
 theorem ehp_d3_family_length_of_star (h : StarInputs) :
     LeanEhpD3.Geometric.ell h.p < LeanEhpD3.Geometric.L0 :=
-  ehp_d3_family_length h.hpκ h.hε
+  lt_of_le_of_lt (LeanEhpD3.CoareaClose.coarea_le_bound h.p h.hpκ (by linarith [h.hε]))
+    (LeanEhpD3.Geometric.ellBound_lt_L0_of_gap h.hpκ (ehp_d3_family_route1 h.hpκ h.hε))
+
+theorem ehp_d3_family_length_of_star_route2 (h : StarInputsRoute2) :
+    LeanEhpD3.Geometric.ell h.p < LeanEhpD3.Geometric.L0 :=
+  ehp_d3_family_length h.hpκ h.hε1
 
 /--
 **Full EHP `d = 3`.** Conditional only on the cited geometric package A1:
@@ -253,9 +327,8 @@ theorem ehp_d3_of_reduction_and_star
     (dr : DomainReductionD3) (p : MonicCubic) (h : StarInputs)
     (hreduce : dr.reduce p = h.p) :
     LeanEhpD3.Geometric.ellCubic p < LeanEhpD3.Geometric.L0 := by
-  have hpκ : 0 < (dr.reduce p).κ := by simpa [hreduce] using h.hpκ
-  have := (ehp_d3 dr p).2 hpκ
-  simpa [hreduce] using this
+  rw [dr.length_eq p, hreduce]
+  exact ehp_d3_family_length_of_star h
 
 /-! ## Unconditional Lean content used by the chain -/
 

@@ -64,7 +64,7 @@ theorem Dchart_from_Phi_integral {κ I : ℝ} (hκ : 0 < κ) :
   ring
 
 theorem ell_le_bound_of_Dint {p : RealNorm} (hpκ : 0 < p.κ)
-    (hεw : p.ε ≤ 1 / 5)
+    (hεw : p.ε ≤ 1 / 2)
     (hD : Dint p ≤ D p (p.eps_pos_of_kappa_pos hpκ)) :
     ell p ≤ ellBound p (p.eps_pos_of_kappa_pos hpκ) := by
   have hε : 0 < p.ε := p.eps_pos_of_kappa_pos hpκ
@@ -76,7 +76,7 @@ theorem ell_le_bound_of_Dint {p : RealNorm} (hpκ : 0 < p.κ)
   exact add_le_add_left hD (Gof p.ε)
 
 theorem intervalIntegrable_gint (p : RealNorm) (hpκ : 0 < p.κ)
-    (hεw : p.ε ≤ 1 / 5) :
+    (hεw : p.ε ≤ 1 / 2) :
     IntervalIntegrable (gint p) volume 0 (2 * Real.pi) := by
   have hε := p.eps_pos_of_kappa_pos hpκ
   have h0 := intervalIntegrable_gintOf_zero_pi hε hεw
@@ -226,7 +226,7 @@ theorem fiber_diff_le_Phi_ae {p : RealNorm} (hpκ : 0 < p.κ) :
   rw [hdiff]
   exact dint_le_Phi_chart hpκ hPi
 
-theorem Dint_le_Dchart {p : RealNorm} (hpκ : 0 < p.κ) (hεw : p.ε ≤ 1 / 5) :
+theorem Dint_le_Dchart {p : RealNorm} (hpκ : 0 < p.κ) (hεw : p.ε ≤ 1 / 2) :
     Dint p ≤ D p (p.eps_pos_of_kappa_pos hpκ) := by
   have hε := p.eps_pos_of_kappa_pos hpκ
   have hGint := intervalIntegrable_gint p hpκ hεw
@@ -276,7 +276,7 @@ theorem Dint_le_Dchart {p : RealNorm} (hpκ : 0 < p.κ) (hεw : p.ε ≤ 1 / 5) 
     simp only [Dint, hell, hGeq]
     linarith
 
-theorem coarea_le_bound (p : RealNorm) (hpκ : 0 < p.κ) (hε : p.ε ≤ 1 / 5) :
+theorem coarea_le_bound (p : RealNorm) (hpκ : 0 < p.κ) (hε : p.ε ≤ 1 / 2) :
     ell p ≤ ellBound p (p.eps_pos_of_kappa_pos hpκ) :=
   ell_le_bound_of_Dint hpκ hε (Dint_le_Dchart hpκ hε)
 

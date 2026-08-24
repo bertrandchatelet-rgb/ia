@@ -150,7 +150,7 @@ theorem continuousOn_xDens_left {ε : ℝ} (hε1 : ε < 1) :
 
 /-! ## Integrability of `xDens` from `Υ` -/
 
-theorem intervalIntegrable_xDens {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem intervalIntegrable_xDens {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     IntervalIntegrable (xDens ε) volume 0 1 := by
   have h := (intervalIntegrable_upsε hε hεw).const_mul ((4 : ℝ) ^ (-((1 : ℝ) / 3)))
   refine h.congr ?_
@@ -158,7 +158,7 @@ theorem intervalIntegrable_xDens {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5)
   intro x _
   exact (xDens_eq_four ε x).symm
 
-theorem integrableOn_neg_xDens {ε a b : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5)
+theorem integrableOn_neg_xDens {ε a b : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2)
     (ha : 0 ≤ a) (hb : b ≤ 1) :
     IntegrableOn (fun x => -xDens ε x) (Icc a b) := by
   have h01 := (intervalIntegrable_iff').mp (intervalIntegrable_xDens hε hεw)
@@ -363,7 +363,7 @@ theorem hasDerivWithinAt_xChart (φ : ℝ) :
     HasDerivWithinAt xChart (-Real.sin φ / 2) (Ioi φ) φ :=
   (hasDerivAt_xChart φ).hasDerivWithinAt
 
-theorem integral_gintOf_to_xDens_left {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem integral_gintOf_to_xDens_left {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     (∫ φ in (0 : ℝ)..(phiStar ε), gintOf ε φ) =
       ∫ x in (1 : ℝ)..ε, -xDens ε x := by
   have hε1 : ε < 1 := lt_of_le_of_lt hεw (by norm_num)

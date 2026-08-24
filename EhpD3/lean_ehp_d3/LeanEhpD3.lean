@@ -26,6 +26,7 @@ import LeanEhpD3.TheoremU
 import LeanEhpD3.PropV1
 import LeanEhpD3.Quadratures
 import LeanEhpD3.BetaBound
+import LeanEhpD3.BetaBoundUpper
 import LeanEhpD3.GammaBeta
 import LeanEhpD3.DeltaPrimeId
 import LeanEhpD3.DeltaPrimeClose
@@ -33,6 +34,13 @@ import LeanEhpD3.DeltaPrimeAsm
 import LeanEhpD3.DeltaPrimeM
 import LeanEhpD3.DeltaPrimeE
 import LeanEhpD3.DeltaRoute1
+import LeanEhpD3.DeltaRoute2
+import LeanEhpD3.DeltaRoute2Chord
+import LeanEhpD3.DeltaRoute2Lambda
+import LeanEhpD3.DeltaRoute2Gap
+import LeanEhpD3.DeltaRoute2Mono
+import LeanEhpD3.DeltaRoute2Close
+import LeanEhpD3.DeltaRoute2Wire
 import LeanEhpD3.DeltaPrime
 import LeanEhpD3.DeltaPrimeBound
 import LeanEhpD3.ZoneBound

@@ -304,7 +304,7 @@ theorem L0_eq_two_cbrt_Upsilon0 :
       intervalIntegral.integral_const_mul]
   rw [← two_mul, hcongr, ← mul_assoc, two_mul_four_cbrt]
 
-theorem Gint_eq_Gof {p : RealNorm} (hpκ : 0 < p.κ) (hεw : p.ε ≤ 1 / 5) :
+theorem Gint_eq_Gof {p : RealNorm} (hpκ : 0 < p.κ) (hεw : p.ε ≤ 1 / 2) :
     Gint p = Gof p.ε := by
   have hε := p.eps_pos_of_kappa_pos hpκ
   have hG := Gint_eq_two_cbrt_Upsilon hpκ hεw

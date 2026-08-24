@@ -257,7 +257,7 @@ theorem intervalIntegrable_gintOf_right {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
 
 /-! ## Substitution on `[φ_*, π]` -/
 
-theorem integral_gintOf_to_xDens_right {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem integral_gintOf_to_xDens_right {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     (∫ φ in (phiStar ε)..Real.pi, gintOf ε φ) =
       ∫ x in (ε : ℝ)..0, -xDens ε x := by
   have hε1 : ε < 1 := lt_of_le_of_lt hεw (by norm_num)
@@ -311,7 +311,7 @@ theorem integral_gintOf_to_xDens_right {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 
 
 /-! ## Glue on `[0, π]` and reflection -/
 
-theorem integral_gintOf_zero_pi {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem integral_gintOf_zero_pi {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     (∫ φ in (0 : ℝ)..Real.pi, gintOf ε φ) =
       ∫ x in (0 : ℝ)..1, xDens ε x := by
   have hε1 : ε < 1 := lt_of_le_of_lt hεw (by norm_num)
@@ -359,12 +359,12 @@ theorem integral_gintOf_pi_two_pi {ε : ℝ} :
     intervalIntegral.integral_congr fun φ _ => gintOf_reflect ε φ
   rw [← hcong, h]
 
-theorem intervalIntegrable_gintOf_zero_pi {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem intervalIntegrable_gintOf_zero_pi {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     IntervalIntegrable (gintOf ε) volume 0 Real.pi :=
   (intervalIntegrable_gintOf_left hε (lt_of_le_of_lt hεw (by norm_num))).trans
     (intervalIntegrable_gintOf_right hε (lt_of_le_of_lt hεw (by norm_num)))
 
-theorem Gint_eq_two_xDens {p : RealNorm} (hpκ : 0 < p.κ) (hεw : p.ε ≤ 1 / 5) :
+theorem Gint_eq_two_xDens {p : RealNorm} (hpκ : 0 < p.κ) (hεw : p.ε ≤ 1 / 2) :
     Gint p = 2 * ∫ x in (0 : ℝ)..1, xDens p.ε x := by
   have hε := p.eps_pos_of_kappa_pos hpκ
   have hε1 : p.ε < 1 := lt_of_le_of_lt hεw (by norm_num)
@@ -385,7 +385,7 @@ theorem Gint_eq_two_xDens {p : RealNorm} (hpκ : 0 < p.κ) (hεw : p.ε ≤ 1 / 
   ring
 
 theorem Gint_eq_two_cbrt_Upsilon {p : RealNorm} (hpκ : 0 < p.κ)
-    (hεw : p.ε ≤ 1 / 5) :
+    (hεw : p.ε ≤ 1 / 2) :
     Gint p = (2 : ℝ) ^ ((1 : ℝ) / 3) * Upsilon p.ε := by
   rw [Gint_eq_two_xDens hpκ hεw]
   have hcongr :

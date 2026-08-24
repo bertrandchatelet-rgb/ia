@@ -37,16 +37,17 @@ This project treats **$d=3$**. Write $L_0:=\ell(E(z^3-1))$.
 
 ## What is proved here
 
-- **Analytic document** (`proof_d3_en.md`): the retained chain for the
-  **critical-on-$E$ family**, modulo the **cited** domain reduction
-  (Eremenko–Hayman; Tao, Prop. 1.2).
-- **Lean formalization**: the Route-1 / family chart comparison and related
-  integrals are machine-checked (`lake build LeanEhpD3`, no `sorry`).
-  The global statement for *all* monic cubics remains conditional on the
-  named hypothesis `DomainReductionD3` in Lean (same Part I citation).
+- **Analytic document** (`proof_d3_en.md`): retained chain for the
+  **critical-on-$E$ family** (Parts II–VII), **conditional** on the **cited**
+  domain reduction (Eremenko–Hayman; Tao Prop. 1.2). Read the opening section
+  “Status of this document” first.
+- **Lean formalization**: Route-1 window $\varepsilon\in(0,1/5]$ / family pieces
+  machine-checked (`lake build LeanEhpD3`, no `sorry`). **Route 2** (chord,
+  $\varepsilon\in(1/5,1/2]$) is analytic only, **not** Lean-certified. The global
+  statement for *all* monic cubics remains conditional on `DomainReductionD3`.
 
-See Appendix B of `proof_d3_en.md` for verification commands and precise
-restrictions.
+See Appendices A–C of `proof_d3_en.md` for scripts, Lean commands, and the
+precise claim language.
 
 ## Quick start
 
@@ -84,10 +85,10 @@ Do **not** commit the Lean build cache `.lake/` (rebuildable locally).
 
 ## Correct claim after a green Lean build
 
-> Lean 4 verifies the formalization of the critical-on-$E$ / Route-1 chain
-> (`lake build LeanEhpD3` green, no `sorry`). The global EHP $d=3$ theorem
-> for all monic cubics remains conditional on the cited axiom
-> `DomainReductionD3`.
+> Lean 4 verifies the Route-1 / family formalization
+> (`lake build LeanEhpD3` green, no `sorry`). It does **not** certify Route 2
+> on $(1/5,1/2]$, nor an unconditional EHP for all monic cubics
+> (`DomainReductionD3` remains an axiom).
 
 ## License / citation
 

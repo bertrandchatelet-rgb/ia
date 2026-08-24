@@ -137,7 +137,7 @@ theorem abs_sub_eps_right {ε x : ℝ} (_hε : 0 < ε) (hε1 : ε < 1)
   have hge : (1 - ε) / 2 ≤ x - ε := by linarith
   exact ⟨habs, by rwa [habs]⟩
 
-theorem cont_abs_cbrt_left {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem cont_abs_cbrt_left {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     ContinuousOn
       (fun x : ℝ => |x - ε| ^ (-((1 : ℝ) / 3)) * (1 - x) ^ (-((1 : ℝ) / 2)))
       (uIcc (0 : ℝ) (ε / 2)) := by
@@ -157,7 +157,7 @@ theorem cont_abs_cbrt_left {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
     have : x ≤ ε / 2 := hx.2
     linarith [sub_eq_zero.mp h, hεw]
 
-theorem intervalIntegrable_upsε_left {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem intervalIntegrable_upsε_left {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     IntervalIntegrable (upsilonIntegrand ε) volume 0 (ε / 2) := by
   have hhalf : (0 : ℝ) ≤ ε / 2 := by positivity
   have hr : IntervalIntegrable (fun x : ℝ => x ^ (-((1 : ℝ) / 2)))
@@ -188,7 +188,7 @@ theorem cont_weight_mid {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
     have hx1 : x < 1 := lt_of_le_of_lt hx.2 hε1
     exact ne_of_gt (mul_pos hx0 (sub_pos.mpr hx1))
 
-theorem intervalIntegrable_upsε_midL {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem intervalIntegrable_upsε_midL {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     IntervalIntegrable (upsilonIntegrand ε) volume (ε / 2) ε := by
   have hε1 : ε < 1 := lt_of_le_of_lt hεw (by norm_num)
   have hhalfε : ε / 2 ≤ ε := by linarith
@@ -221,7 +221,7 @@ theorem cont_weight_midR {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
     have hx1 : x < 1 := lt_of_le_of_lt hx.2 (by linarith)
     exact ne_of_gt (mul_pos hx0 (sub_pos.mpr hx1))
 
-theorem intervalIntegrable_upsε_midR {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem intervalIntegrable_upsε_midR {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     IntervalIntegrable (upsilonIntegrand ε) volume ε ((1 + ε) / 2) := by
   have hε1 : ε < 1 := lt_of_le_of_lt hεw (by norm_num)
   have hmid : ε ≤ (1 + ε) / 2 := by linarith
@@ -262,7 +262,7 @@ theorem cont_abs_cbrt_right {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
       have : (0 : ℝ) < (1 + ε) / 2 := by positivity
       exact this) hx.1)
 
-theorem intervalIntegrable_upsε_right {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem intervalIntegrable_upsε_right {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     IntervalIntegrable (upsilonIntegrand ε) volume ((1 + ε) / 2) 1 := by
   have hε1 : ε < 1 := lt_of_le_of_lt hεw (by norm_num)
   have hmid1 : (1 + ε) / 2 ≤ 1 := by linarith
@@ -293,7 +293,7 @@ theorem intervalIntegrable_upsε_right {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 
       rw [sub_self, mul_zero, hz, mul_zero]
     simp only [hx1, sub_self, hz, hups, zero_mul]
 
-theorem intervalIntegrable_upsε {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem intervalIntegrable_upsε {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     IntervalIntegrable (upsilonIntegrand ε) volume 0 1 :=
   ((intervalIntegrable_upsε_left hε hεw).trans
       (intervalIntegrable_upsε_midL hε hεw)).trans
@@ -329,7 +329,7 @@ theorem intervalIntegrable_ups0_scale {ε : ℝ} (_hε : 0 < ε) :
   have e0 : (0 : ℝ) / ε = 0 := zero_div ε
   rwa [e0] at h
 
-theorem intervalIntegrable_upsε_scale {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem intervalIntegrable_upsε_scale {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     IntervalIntegrable (fun υ : ℝ => upsilonIntegrand ε (ε * υ)) volume 0 (1 / ε) := by
   have h := (intervalIntegrable_upsε hε hεw).comp_mul_left ε
   have e0 : (0 : ℝ) / ε = 0 := zero_div ε
@@ -377,7 +377,7 @@ theorem kernel_scale {ε υ : ℝ} (hε : 0 < ε) (_hε1 : ε < 1)
         _ = ε ^ ((1 : ℝ) / 6) * Nfun υ * Mweight ε υ := hk
         _ = ε ^ ((1 : ℝ) / 6) * (Nfun υ * Mweight ε υ) := by ring
 
-theorem Upsilon_diff_eq_M {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 5) :
+theorem Upsilon_diff_eq_M {ε : ℝ} (hε : 0 < ε) (hεw : ε ≤ 1 / 2) :
     Upsilon 0 - Upsilon ε = ε ^ ((1 : ℝ) / 6) * Mfun ε := by
   have hε1 : ε < 1 := lt_of_le_of_lt hεw (by norm_num)
   simp only [Upsilon, Mfun]

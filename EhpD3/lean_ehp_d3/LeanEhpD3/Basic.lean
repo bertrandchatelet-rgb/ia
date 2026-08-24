@@ -26,8 +26,7 @@ theorem master_star_closes {I Δ : ℝ}
 Full statement for a monic cubic, conditional only on the cited domain
 reduction (Part I).  After Cardano normalisation, `ℓ ≤ L₀`.
 -/
-theorem ehp_d3_conditional
-    (dr : DomainReductionD3) (p : MonicCubic) :
+theorem ehp_d3_conditional (dr : DomainReductionD3) (p : MonicCubic) :
     LeanEhpD3.Geometric.ellCubic p ≤ LeanEhpD3.Geometric.L0 :=
   (ehp_d3 dr p).1
 

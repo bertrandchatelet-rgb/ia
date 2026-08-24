@@ -616,7 +616,7 @@ theorem intervalIntegrable_Phi_zChart (p : RealNorm) (hpκ : 0 < p.κ)
     (intervalIntegrable_Phi_zChart_pi_two_pi p hpκ hε)
 
 theorem integral_Phi_dphi_eq_2kappa_Iover {p : RealNorm} (hpκ : 0 < p.κ)
-    (_hεw : p.ε ≤ 1 / 5) :
+    (_hεw : p.ε ≤ 1 / 2) :
     (∫ φ in (0 : ℝ)..(2 * Real.pi), Phi (zChart p φ)) =
       2 * p.κ * Iover p (p.eps_pos_of_kappa_pos hpκ) := by
   have hε := p.eps_pos_of_kappa_pos hpκ
