@@ -15,7 +15,7 @@ together with a posteriori Python checks and a Lean 4 formalization.
 |------|-------------|
 | [`proof_d3_en.md`](proof_d3_en.md) | Self-contained English write-up of the retained analytic chain |
 | [`python/`](python/) | A posteriori numerical/symbolic scripts (not part of the logical proof) |
-| [`lean_ehp_d3/`](lean_ehp_d3/) | Lean 4 / Mathlib formalization (`LeanEhpD3`, interface `Conjecture.lean`) |
+| [`lean_ehp_d3/`](lean_ehp_d3/) | Lean 4 / Mathlib formalization (`LeanEhpD3`, modules `DeltaRoute2*`) |
 
 ## Statement (sketch)
 
@@ -41,13 +41,17 @@ This project treats **$d=3$**. Write $L_0:=\ell(E(z^3-1))$.
   **critical-on-$E$ family** (Parts II–VII), **conditional** on the **cited**
   domain reduction (Eremenko–Hayman; Tao Prop. 1.2). Read the opening section
   “Status of this document” first.
-- **Lean formalization**: Route-1 window $\varepsilon\in(0,1/5]$ / family pieces
-  machine-checked (`lake build LeanEhpD3`, no `sorry`). **Route 2** (chord,
-  $\varepsilon\in(1/5,1/2]$) is analytic only, **not** Lean-certified. The global
-  statement for *all* monic cubics remains conditional on `DomainReductionD3`.
+- **Lean formalization** (updated 2026-08-24): the full chain is now
+  machine-checked — Route 1 ($\varepsilon\in(0,1/5]$) **and** Route 2
+  ($\varepsilon\in(1/5,1/2]$, chord) — via the EHP3 wrapper project
+  (`lake build EHP3` green, **zero** `sorry`/`admit`), closing the bounds
+  $I\le U$, $U<\Delta$ and the geometric bridge. The final theorem is
+  `EHP3.ehp_degree_three`, for **all** monic cubics, with the single cited
+  hypothesis `DomainReductionD3` (Eremenko–Hayman / Tao Prop. 1.2).
 
 See Appendices A–C of `proof_d3_en.md` for scripts, Lean commands, and the
-precise claim language.
+precise claim language. The session log is archived in the working directory
+(`maths/logs-lean*.md`).
 
 ## Quick start
 
@@ -77,18 +81,24 @@ cd lean_ehp_d3
 export PATH="$HOME/.elan/bin:$PATH"
 lake build LeanEhpD3
 grep -RInE '\b(sorry|admit)\b' --include='*.lean' --exclude-dir=.lake .
-# optional checklist:
-bash scripts/verify_ehp_d3_lean.sh
+```
+
+Full wrapper build (includes the library above plus `ehp_degree_three`):
+
+```bash
+cd lean_ehp_d3/../..  # maths/leminiscates/lean/EHP3 in the working copy
+lake build EHP3
 ```
 
 Do **not** commit the Lean build cache `.lake/` (rebuildable locally).
 
 ## Correct claim after a green Lean build
 
-> Lean 4 verifies the Route-1 / family formalization
-> (`lake build LeanEhpD3` green, no `sorry`). It does **not** certify Route 2
-> on $(1/5,1/2]$, nor an unconditional EHP for all monic cubics
-> (`DomainReductionD3` remains an axiom).
+> Lean 4 verifies the Route-1 **and** Route-2 formalization, including
+> `EHP3.ehp_degree_three` (`lake build EHP3` green, no `sorry`).
+> The only remaining external hypothesis is the **cited** domain reduction
+> `DomainReductionD3` (Eremenko–Hayman / Tao Prop. 1.2) — everything else
+> in the retained chain is machine-checked.
 
 ## License / citation
 

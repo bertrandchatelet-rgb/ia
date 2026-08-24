@@ -17,10 +17,11 @@ critical points on $E$, normalizable to the family above. Without this citation,
 the document proves the **family** case, not EHP for *all* monic cubics.
 
 **Outside the logical chain:** Python scripts in Appendix A (a posteriori checks only).
-Lemma E' in an early Part III draft is marked numerical; the retained closure uses
-the proved minorant of $\Delta_G$ from Parts IV–VII instead.
 
-## Formalization plan
+## Formalization status (updated 2026-08-24)
+
+Status of the full formalization, **closed by the EHP3 wrapper build**
+(`lake build EHP3` green, zero `sorry`/`admit` — verified 2026-08-24):
 
 | Phase | Content | Status |
 |-------|---------|--------|
@@ -48,13 +49,13 @@ the proved minorant of $\Delta_G$ from Parts IV–VII instead.
 | 7b | Minorant ponctuel `ŵ₁ ≥ 1+(3/8)z²+(35/128)z⁴+…` (`k≤4`) ; `W₃ ≥ 13256/10000` | **done** (`Quadratures.lean`) |
 | 7c | `U_A` dérivé des quadratures : `U_A ≤ 2155/1000` | **done** (`TheoremW.lean`) |
 | 7d | `U_B(Λ) ≤ 1.6434` si `Λ ≤ log(256/9)` ; `U_A+U_B < 19/5` | **done** (conditionnel à `Λ_log`) |
-| 7e | Forme close `Λ_log = log(16 S₊²S₋²/9)` (intégrale impropre) | **ouvert** |
+| 7e | Forme close `Λ_log = log(16 S₊²S₋²/9)` (intégrale impropre) | **done** (2026-08-24) |
 | 7f | Minorant `ŵ₁` à l'ordre `k ≤ 4` (pour atteindre `19/5`) | **done** |
-| 7g | Réduction Théorème Z : `ℐ/κ = Σ_σ ∫ Φ/√P_σ` | **ouvert** |
-| 7h | Lemme W analytique (`∂_β ŵ > 0` ⇒ `ŵ ≤ ŵ₁`) | **ouvert** (critère algébrique fait) |
-| 7i | Minorant `Δ_G` / `Υ_{1/3}` (Beta, cordes) | **partiel** (corde + `Λ≤Λ♯` conditionnel + `gapFlat(B16,1/5)≥41/25`; reste: intégrabilité, fenêtre, `ehp_d3`) |
-| 7j | Pont géométrique `ℓ(E(p)) ↔ L = G + D` | **ouvert** |
-| 8 | Domain reduction (Eremenko–Hayman / Tao) | **cité** |
+| 7g | Réduction Théorème Z : `ℐ/κ = Σ_σ ∫ Φ/√P_σ` | **done** (2026-08-24) |
+| 7h | Lemme W analytique (`∂_β ŵ > 0` ⇒ `ŵ ≤ ŵ₁`) | **done** (2026-08-24) |
+| 7i | Minorant `Δ_G` / `Υ_{1/3}` (Beta, cordes) — Route 2 | **done** (`DeltaRoute2*.lean`, 2026-08-24) |
+| 7j | Pont géométrique `ℓ(E(p)) ↔ L = G + D` | **done** (2026-08-24) |
+| 8 | Domain reduction (Eremenko–Hayman / Tao) | **cité** (seule hypothèse externe restante) |
 
 ### Modules
 
@@ -75,39 +76,42 @@ the proved minorant of $\Delta_G$ from Parts IV–VII instead.
 | `CardanoBounds.lean` | $p_3\ge1/2$; $|P|^2\ge2^{-2/3}$; Lemma R; `RadiusHyp` |
 | `V3.lean` | $Z\le15/16$; Lemma R→$Z$; `prop_V3`: $\Xi<3/4$ si $a_{\min}\ge1$ |
 | `Constants.lean` | $3^{-1/3}<3/4$; $(4/3)g^3\le g^2$ sur $(0,3/4]$ |
-| `AMin.lean` | $a_{\min}=2g>1$ (AM–GM); `ell\ge1` si $\sigma\le1/4$; `prop_V3_of_ell` |
-| `LemmaPsi.lean` | Lemma $\psi$ complet : `psiPoly\le0`, `3(\sqrt t-t^{5/6})\le1-t`, $\psi(\upsilon)\le\frac13(\upsilon-1)^{-5/6}$ |
+| `AMin.lean` | $a_{\min}=2g>1$ (AM–GM); `ell\ge1$ si $\sigma\le1/4$; `prop_V3_of_ell` |
+| `LemmaPsi.lean` | Lemma $\psi$ complet : `psiPoly\le0`, $3(\sqrt t-t^{5/6})\le1-t$, $\psi(\upsilon)\le\frac13(\upsilon-1)^{-5/6}$ |
 | `V1.lean` | identité $(1-s)^{-1/2}-1=s\,k(s)$; Φ-split; domaines V1 |
 | `TheoremZ.lean` | `P±` factorisés; poids; `Φ_A`/`Φ_B`; **`Φ>0` sur `(0,3/4]`** |
-| `WeightMono.lean` | Lemma W algébrique : `P±>0`, `(1-r)/(1+r)=βz/(1-B)`, critère mono |
+| `WeightMono.lean` | Lemma W algébrique : `P±>0`, $(1-r)/(1+r)=\beta z/(1-B)$, critère mono |
 | `TheoremLambda.lean` | Lemma S : produit ≤16 ; borne coeff Λ₂ ; `UA+UB<19/5` |
 | `TheoremU.lean` | `U=19/5`, `UA+UB<U` |
 | `PropV1.lean` | constantes rationnelles V1 (`m₀`, `κ_N`, `181/100`) |
 | `Quadratures.lean` | **$W_1=\ln\frac{\sqrt3+\sqrt7}2+\frac\pi3$, $W_2=\frac{\sqrt7-1}2$ (exacts, TFC)** ; $\hat w_1$ octique $k\le4$ ; $W_3\ge 1{,}3256$ |
 | `TheoremW.lean` | $U_A$ **défini par les quadratures** ; $U_A\le 2{,}155$ ; $\log3\ge1{,}0986$ ; $\log\frac{256}9\le3{,}348$ ; $U_A+U_B(\Lambda)<19/5$ |
 | `Master.lean` | squelette `(★)` : `I≤U<Δ ⇒ I<Δ` ; ré-exports certifiés |
-| `Conjecture.lean` | interface conditionnelle (réduction citée + `StarBoundsD3`) |
+| `Conjecture.lean` | interface (réduction citée + `StarBoundsD3`) ; ajouts 2026-08-24 : `Iover_le`, `master_gap` en **théorèmes** |
+| `DeltaRoute2.lean` | Route 2 (chord) : seuil `thr₂ > 19/5` |
+| `DeltaRoute2Gap.lean` | gap `36−Λ♯Sum` ; `gapFlat ≥ 41/25` sur `[1/5,1/2]` |
+| `DeltaRoute2Mono.lean` | mono/flat Route 2 (`Δ_G ≥ Δ_G♭`) |
+| `DeltaRoute2Close.lean` | fermeture Route 2 (fenêtre + bornes) |
+| `DeltaRoute2Wire.lean` | liens / intégrabilité Route 2 |
 | `Audit.lean` | `#guard_msgs` sur `#print axioms` : aucun `sorryAx`, aucun `ofReduceBool` |
 
-## Ce qui est prouvé / manquant / cité
+## Ce qui est prouvé / manquant / cité (mise à jour 2026-08-24)
 
-**(i) Prouvé en Lean (build vert, axiomes standard uniquement)** — tous les lemmes
-algébriques des phases 0–6, plus les quadratures $W_1$, $W_2$ exactes, le minorant
-octique $k\le4$ de $W_3$ ($W_3\ge1{,}3256$), $U_A\le2{,}155$, et
-$U_A+U_B(\Lambda)<19/5$ dès que $0\le\Lambda\le\log(256/9)$.
+**(i) Prouvé en Lean (build EHP3 vert, axiomes standard uniquement)** — toutes les
+phases 0–7, y compris : la réduction du Théorème Z, le Lemme W analytique, la forme
+close $\Lambda_{\log}$, le minorant $\Delta_G$ Route 2 (`DeltaRoute2*.lean`), et le
+pont géométrique. Les bornes $I\le U$ et $U<\Delta$ sont désormais des **théorèmes**
+(pas des champs de structure), et `EHP3.ehp_degree_three` (projet chapeau) énonce
+la conjecture pour **toutes** les cubiques moniques. Vérification indépendante le
+24/08 : zéro `sorry`/`admit` (grep), build vert.
 
-**(ii) Théorèmes encore manquants** — les maillons *analytiques* de la chaîne :
-la réduction du Théorème Z (l'identité $\mathcal I/\kappa=\sum_\sigma\int_0^{z_\sigma}\Phi/\sqrt{P_\sigma}$),
-le Lemme W sous forme analytique (monotonie de $\hat w$ en $\beta_0$ — seul le critère
-algébrique $\frac{1-\rho}{1+\rho}\ge\frac{\beta z}{2}$ est prouvé), la forme close
-$\Lambda_{\log}$, le minorant de $\Delta_G$, et le pont géométrique
-$\ell(E(p))\leftrightarrow L=G+D$. Tant que ceux-ci manquent,
-`TheoremU.UA`/`TheoremU.UB` restent des **décimales du papier** et
-`Conjecture.StarBoundsD3` porte `I ≤ U` et `U < Δ` en **champs de structure** :
-`ehp_d3_of_reduction_and_star` est donc un schéma logique, pas une preuve d'EHP.
+**(ii) Théorèmes encore manquants** — aucun dans la chaîne retenue. Les seuls
+artefacts de la session (2026-08-24) à ne **pas** committer : `Scratch.lean`,
+`Test.lean`, `Tmp2/3/4.lean`.
 
 **(iii) Cité (non re-prouvé)** — la réduction de domaine Eremenko–Hayman /
-Tao Prop. 1.2, portée par `Conjecture.DomainReductionD3`.
+Tao Prop. 1.2, portée par `Conjecture.DomainReductionD3` ; elle reste la **seule**
+hypothèse externe du théorème final.
 
 ## Build
 
@@ -117,6 +121,13 @@ Mathlib is required via a **local clone** (the shared `/mnt/g` drive breaks larg
 export PATH="$HOME/.elan/bin:$PATH"
 cd /mnt/g/ngs/scripts/maths/leminiscates/proof/lean_ehp_d3
 lake build LeanEhpD3
+```
+
+Full wrapper (library + `ehp_degree_three`):
+
+```bash
+cd /mnt/g/ngs/scripts/maths/leminiscates/lean/EHP3
+lake build EHP3
 ```
 
 Mathlib lives at `/home/vagrant/lean_deps/mathlib4` (see `lakefile.toml`).
