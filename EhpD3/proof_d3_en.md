@@ -2,8 +2,28 @@
 
 **Author:** Bertrand Chatelet
 
-Self-contained document: only the **retained demonstrative chain** for the case $d=3$
-(critical-on-$E$ family), citing the domain reduction.
+---
+
+## Status of this document (read first)
+
+This text is a **demonstrative write-up** of a retained analytic chain for the
+**critical-on-$E$ family** in degree $d=3$, **conditional** on a domain reduction
+**cited from the literature** (Part I: Eremenko–Hayman; Tao, Prop. 1.2,
+[arXiv:2512.12455](https://arxiv.org/abs/2512.12455)). It is **not** an unconditional,
+self-contained proof of EHP for every monic cubic from first principles.
+
+| Layer | Role in this document |
+|-------|------------------------|
+| **Cited** | Domain reduction (Part I) — Tao Prop. 1.2 / EH99, valid for **all** $n\ge1$ including $n=3$ (no hidden large-$n$ restriction); used, not re-proved |
+| **Retained analytic chain** | Parts **II–VII**: $L_0$, $L=G+D$, $(\star)$, V1–V3, quadratures, rational constants. Closure of $(\star)$ on $(0,\frac12]$ uses **Route 1** on $(0,\frac15]$ and **Route 2 (chord)** on $(\frac15,\frac12]$. |
+| **A posteriori only** | Python scripts (Appendix A), floating-point checks, grid sweeps — **outside** the logical chain |
+| **Machine-checked fragment** | Lean (Appendix B) checks **Route 1** fully, plus a **Route-2 fragment** without Lean holes in `DeltaRoute2`/`Chord`/`Lambda`/`Gap`: algebraic chord core; chord lemma `(1-x)^{-1/2}≤1+x/2+μ(a)x²`; `Λ`/`Λ♯` and Beta recurrence `Beta32`/`Beta52`; change-of-variables for incomplete Beta slices; uniform `gap≥41/25⇒19/5<thr₂`; unconditional `gapFlat B16 (1/5)≥41/25`. Remaining: discharge integrability so `Λ≤Λ♯` is unconditional, widen `DomainReductionD3.window`, wire into `ehp_d3`. Global `ehp_d3` remains under axiom `DomainReductionD3`. |
+| **Last local Lean check** | **2026-08-22:** `lake build LeanEhpD3` green; no `sorry`/`admit` in sources; `Conjecture.olean` present; `scripts/verify_ehp_d3_lean.sh` passed (lite native exe may `SKIP` on linker issues — not part of the proof certificate). |
+
+**Honest claim.** Under the cited domain reduction (Part I checklist), the retained
+analytic chain aims to prove $\ell(E(p))\le L_0$ for every normalized critical-on-$E$
+cubic on the full window $\kappa\in(0,\frac12]$. This is **not** an unconditional proof
+for all monic cubics, and a green Lean build does **not** certify Route 2.
 
 ---
 
@@ -11,15 +31,15 @@ Self-contained document: only the **retained demonstrative chain** for the case 
 
 | Part | Content |
 |------|---------|
-| **0** | Summary and plan |
-| **I** | Domain reduction |
+| **0** | Summary, plan, notation |
+| **I** | Domain reduction (**citation**) |
 | **II** | Closed form of $L_0$ |
-| **III** | Splitting $L=G+D$ |
+| **III** | Splitting $L=G+D$, Cardano, collapse of branches |
 | **IV** | Chain of upper bounds and $(\star)$ |
-| **V** | V1 |
-| **VI** | Quadratures |
-| **VII** | V2, V3, constants, closure |
-| **Appendix A** | Supporting Python scripts in `python/` (a posteriori checks) |
+| **V** | Preparatory V1–V3 (definitive in VII) |
+| **VI** | Quadratures (Th. Z, W, $\Lambda$, U) |
+| **VII** | Definitive V2, V3, rational constants, closure |
+| **Appendix A** | Supporting Python scripts (a posteriori) |
 | **Appendix B** | Lean 4 formalization and verification |
 | **Appendix C** | Public repository |
 
@@ -47,32 +67,65 @@ with equality (up to rotation and translation) only for $p(z)=z^d-1$.
 |-----|--------|
 | $1$ | trivial |
 | $2$ | proved (Eremenko–Hayman) |
-| large enough | proved (Tao, 2025) |
-| **$3$** | subject of this document |
+| all sufficiently large $n$ | preprint (Tao, arXiv:2512.12455) — asymptotic; unused here |
+| **$3$** | this document: family inequality via Parts III–VII, **under cited reduction** (Part I) |
 
-Set $L_0:=\ell\bigl(E(z^3-1)\bigr)$.
+Set
+$$
+L_0:=\ell\bigl(E(z^3-1)\bigr)
+=2\pi\,\frac{\Gamma(1/3)}{\Gamma(2/3)^2}
+=\frac{3\,\Gamma(1/3)^3}{2\pi}
+=9.179724222343157\ldots
+$$
+(The two closed forms are equivalent via $\Gamma(1/3)\Gamma(2/3)=2\pi/\sqrt3$; see Theorem 3.)
 
-> **Main theorem (case $d=3$, under domain reduction).** 
-> Let $p$ be monic of degree $3$. Under the domain reduction (Part I),
+> **Main theorem (conditional).** 
+> Let $p$ be monic of degree $3$. **Assuming** the domain reduction of Part I,
 > $\ell\bigl(E(p)\bigr)\le L_0$, with equality (up to rotation/translation) iff $p(z)=z^3-1$.
 
-> **Theorem (critical-on-$E$ family).** 
+> **Theorem (critical-on-$E$ family — retained target).** 
 > For every normalized $p(z)=z^3+Az+b$, $b\le 0$, with critical points on $E(p)$,
-> we have $\ell(E(p))<L_0$ if $p\not\equiv z^3-1$ (up to rotation), and $\ell(E(z^3-1))=L_0$.
+> the retained chain (Parts III–VII) aims to prove $\ell(E(p))<L_0$ if
+> $p\not\equiv z^3-1$ (up to rotation), and $\ell(E(z^3-1))=L_0$.
 
-## Proof plan
+## Retained proof plan (logical spine)
 
-| Step | Part |
-|------|------|
-| Domain reduction (citation) | **I** |
-| Closed form of $L_0$ | **II** |
-| Splitting $L=G+D$, Cardano, collapse of branches | **III** |
-| Master inequality $(\star)$, map $\varepsilon$ | **IV** |
-| Lemma V1 | **V** |
-| Quadratures and bound $\mathcal I/\kappa$ | **VI** |
-| V2, V3, rational constants, closure | **VII** |
+| Step | Part | Status |
+|------|------|--------|
+| Domain reduction | **I** | **cited** |
+| Identities for $L_0$ (used later) | **II** §1–3 | proved |
+| Closed form of $L_0$ | **II** | retained |
+| $L=G+D$, Cardano, Theorem F | **III** | retained |
+| $(\star)$, $\Delta'$, upper bounds $\mathcal N$ | **IV** | retained |
+| V1 | **V** | retained |
+| Quadratures, $\mathcal I/\kappa\le 3{,}797$ | **VI** | retained |
+| V2, V3, rational constants, closure | **VII** | retained |
 
-## Preliminary lemmas
+## Notation (fixed for the retained chain)
+
+- **$L_0$** — length $\ell\bigl(E(z^3-1)\bigr)$.
+
+- **$\kappa\in(0,\frac12]$** — family parameter. On the real branch:
+  $b=-\sqrt{1-4\kappa^2}$ and $A=3\kappa^{2/3}$.
+
+- **$\beta_0=\sqrt{1-4\kappa^2}$** — equals $|b|$ on that branch.
+
+- **$\varepsilon=(1-\beta_0)/2$** — equivalently $1-k$ with $k=(1+\beta_0)/2$.
+  Relation: $\kappa^2=\varepsilon(1-\varepsilon)$.
+
+- **$G$** — main length contribution (hypergeometric / Cardano).
+
+- **$D$** — defect $L-G$ in Part III.
+
+- **$\Delta_G$** — gap $L_0-G$, used in $(\star)$.
+
+- **$\Pi$, $\Sigma$, $g=|\zeta|^{1/3}$** — Cardano quantities (Part III).
+
+- **$\Omega=|\Pi|/\kappa^2$** — chart variable for $(\star)$.
+
+- **Theorem F** — collapse-of-branches statement in Part III.
+
+## Preliminary lemmas (retained chain)
 
 > **Lemma.** $\kappa^2=\varepsilon(1-\varepsilon)$ with $\varepsilon=\frac{1-\beta_0}{2}$, $\beta_0=\sqrt{1-4\kappa^2}$.
 
@@ -84,9 +137,7 @@ These lemmas open the reduction to $(\star)$; details follow in Parts III–VII.
 
 ---
 
-# Part I — Domain reduction 
-## Global EHP proof d=3 (assisted)
--
+# Part I — Domain reduction
 
 ### 0. Global theorem
 
@@ -103,23 +154,62 @@ with equality (up to rotation and translation) for $p(z)=z^3-1$.
 
 ### 1. Step A — reduction (literature)
 
-**Proposition (Eremenko–Hayman; revisited Tao Prop. 1.2, arXiv:2512.12455).**
-Among monic polynomials of degree $n$, there exists a maximizer of $\ell(\partial E_1(p))$.
-For such a maximizer:
+**Proposition (Eremenko–Hayman [EH99, Lemmas 5–6]; restated as Tao, Prop. 1.2,
+[arXiv:2512.12455](https://arxiv.org/abs/2512.12455)).**
+Let $n\ge1$. Then there exists a monic polynomial $p$ of degree $n$ which maximizes
+$\ell(\partial E_1(p))$ among all such polynomials. Furthermore, for any such maximizer:
 
-- the lemniscate $\partial E_1(p)$ is **connected**;
-- it **contains all critical points** of $p$;
-- one can normalize $p(z)=z^n+a_{n-2}z^{n-2}+\cdots+a_0$ with $a_0\le 0$ real
- (translation + rotation).
+1. the lemniscate $\partial E_1(p)$ is **connected**;
+2. $\partial E_1(p)$ **contains all critical points** of $p$;
+3. after a translation (killing the $z^{n-1}$ coefficient) and a rotation
+   ($p(z)\mapsto e^{-in\theta}p(e^{i\theta}z)$), one may assume the **normalization**
+   $p(z)=z^n+a_{n-2}z^{n-2}+\cdots+a_0$ with $a_0\le0$ real
+   (Tao, Remark 1.1 / Prop. 1.2).
 
-**For n = 3:** a normalized maximizer writes
+**Checklist vs. this document.** These are exactly the properties used below:
+
+| Property used in Parts I–VII | Covered by the citation? |
+|------------------------------|--------------------------|
+| Existence of a length maximizer | Yes (Prop. 1.2) |
+| Connected lemniscate | Yes |
+| All critical points on the lemniscate | Yes |
+| Translation + rotation normalization, $a_0\le0$ | Yes |
+| Non-connected / interior-critical cases need not be treated | Yes: they are **not** maximizers under Prop. 1.2 |
+
+**Applicability to $n=3$ (no hidden restriction).** Tao’s Prop. 1.2 is stated for
+**all** $n\ge1$; the EH99 lemmas it cites likewise hold for every fixed degree.
+Nothing in the statement excludes $n=3$. In particular:
+
+- the parenthetical “$n\ge2$ henceforth” early in Tao’s §1 applies to the *rest*
+  of his asymptotic arguments, **not** to Prop. 1.2;
+- Tao’s Theorem 1.1 (EHP for sufficiently large $n$) is **independent** of Prop. 1.2
+  and is **not** used here;
+- Prop. 1.2 does **not** assert uniqueness of the maximizer when $n\ge3$
+  (Tao notes this explicitly and gives a non-maximizing normalized cubic in his
+  Figure 3); uniqueness / the inequality $\ell\le L_0$ on the resulting family is
+  the analytic work of Parts II–VII.
+
+Thus the reduction Step A $\Rightarrow$ “normalized critical-on-$E$ cubic
+$p(z)=z^3+Az+b$, $b\le0$” is exactly Prop. 1.2 specialized at $n=3$, with no
+extra hypothesis.
+
+**For $n=3$:** a normalized maximizer therefore has the form
 
 $$
-p(z)=z^3+Az+b,\qquad b\le 0,\quad\text{critical points on }E(p).
+p(z)=z^3+Az+b,\qquad b\le 0,\quad\text{critical points on }E(p)=\{|p|=1\}.
 $$
 
-*Level of proof here:* **citation** (not re-proven). The cases with interior critical points
-or non-connected lemniscate are not maximizers.
+(The further restriction $b\in[-1,0]$ used in Step B follows from the critical
+values lying on the unit circle, i.e. from critical-on-$E$, not from an extra
+clause of Prop. 1.2.)
+
+*Level of proof here:* **citation only** (not re-proved). The analytic work of this
+document is conditional on accepting Prop. 1.2 as stated. The proofs of the
+underlying [EH99] lemmas rely on quasiconformal mapping / Riemann–Hurwitz
+(Tao’s footnote to Prop. 1.2); we do not claim an elementary reconstruction.
+Tao also notes that, for *his* later large-$n$ estimates, critical-on-$E$ can be
+replaced by Gauss–Lucas; **this document uses critical-on-$E$ as stated in
+Prop. 1.2**, which is the stronger and still valid property of a maximizer.
 
 ---
 
@@ -157,85 +247,60 @@ coincides with a point of this union of branches (up to $\tau\in[0,1]$).
 
 ---
 
-### 3. Step C — family certificate
+### 3. Step C — inequality on the family (retained target)
 
-On the real family and the complex branches (neighborhood of $p_0$):
+The **retained** work of Parts III–VII is to prove, on the real critical-on-$E$ family
+and, via Theorem F (Part III), on the complex branches:
 
 $$
 L(\tau)=\ell\bigl(E(z^3+A(\tau)z+b(\tau))\bigr)<L_0
 \quad(\tau\in(0,1]).
 $$
 
-We have:
-C-loc, C-18, C-hi, C-lo, C-glob, C-cx.
-
-Outside a micro-neighborhood, the dense floating exclusion of the complex branches
-is consistent with C-glob.
+Labels such as “C-loc, C-18, C-glob, dense floating exclusion” refer to
+**a posteriori numerical checks**. They are **not** part of the logical chain and are
+**not** used below.
 
 ---
 
-### 4. Assembly
+### 4. Assembly (conditional)
 
-1. **A** ⇒ every maximizer is a normalized critical-on-$E$ polynomial.
-2. **B** ⇒ these normalized polynomials are in the parametrized family.
-3. **C** ⇒ on this family, $\ell<L_0$ except at $p_0$.
+1. **A** (cited) ⇒ every maximizer is a normalized critical-on-$E$ polynomial.
+2. **B** ⇒ these normalized polynomials lie in the parametrized family.
+3. **C** (Parts III–VII) ⇒ on that family, $\ell<L_0$ except at $p_0$.
 
-Hence for every monic $p$ of degree 3, $\ell(E(p))\le L_0$.
-
----
+Hence, **assuming A**, every monic $p$ of degree 3 satisfies $\ell(E(p))\le L_0$.
+If A is not granted, the document still claims only the family inequality **C**.
 
 ---
 
 ---
 
-# Part II — Closed form of $L_0$, structure of $g$, P0–P1
+---
 
-## EHP $d=3$ — Proof of P0, algebraic structure of $g$, and effective upper bounds
+# Part II — Closed form of $L_0$
+
+## Role of Part II
+
+This part records the closed form of $L_0=\ell(E(z^3-1))$ and the monotonicity of the
+associated hypergeometric term. The **retained** inequality on the critical-on-$E$
+family is proved in Parts III–VII.
 
 ---
 
-### 0. What is established in this document
+### 0. What is established in Part II
 
-- **P0** — proved (§2, Th. 4):
+- **Theorem 3.** For $|b|\le1$,
   $$
-  L(\kappa)=2\pi\,{}_2F_1\!\left(\tfrac13,\tfrac13;1;1-4\kappa^2\right)+\kappa^{1/3}\mathcal D(\kappa).
+  \ell\bigl(\{|z^3+b|=1\}\bigr)=2\pi\,{}_2F_1\!\left(\tfrac13,\tfrac13;1;b^2\right),
   $$
-
-- **P0′** — proved (§2, Th. 3):
+  and in particular
   $$
-  \ell\bigl(\{\lvert z^3+b\rvert=1\}\bigr)=2\pi\,{}_2F_1\!\left(\tfrac13,\tfrac13;1;b^2\right),
-  \qquad
-  L_0=\frac{2\pi\,\Gamma(1/3)}{\Gamma(2/3)^2}.
+  L_0=\frac{2\pi\,\Gamma(1/3)}{\Gamma(2/3)^2}=\frac{3\,\Gamma(1/3)^3}{2\pi}.
   $$
 
-- **P3** — proved (§3): the hypergeometric term **decreases** from $L_0$ to $2\pi$.
-
-- **S** — proved (§4, Th. 5–6): $g$ depends on $\Xi$ only through $W=\Xi^2+4$, and
-  $g=\lvert\beta\rvert\Psi(\beta)$ with $\beta^3=W^{-1}$.
-
-- **E** — proved (domain $\lvert W\rvert\ge 4$):
-  $$
-  \lvert W\rvert^{-1/3}\le\frac13 g\le \lvert W\rvert^{-1/3}+\frac23\lvert W\rvert^{-1}.
-  $$
-
-- **E′** — proved (§4, Th. 9): fine version
-  $$
-  \frac13 g\le\lvert W\rvert^{-1/3}\Bigl(1+\tfrac14\lvert W\rvert^{-2/3}+\cdots\Bigr)
-  $$
-  (optimal constant $3/4$).
-
-- **E″** — proved (§4, Th. 10): near base points,
-  $$
-  \frac13 g\le \tfrac54\lvert W\rvert^{-1/2}+\tfrac16
-  \qquad(\lvert W\rvert\le\tfrac14).
-  $$
-
-- **G** — proved (§5): uniform geometric lemmas on the sheaf $\Gamma_\kappa$.
-
-The main gain is **S+E**: the function $g$ — until now defined implicitly by the
-roots of a cubic — is reduced to **a single function of a complex variable on a
-disk**, $\Psi$, bounded by elementary functions with explicit constants.
-The "far field" of $\mathcal D$ no longer involves any polynomial root.
+- **P3.** The map $\kappa\mapsto 2\pi\,{}_2F_1(\tfrac13,\tfrac13;1;1-4\kappa^2)$ decreases
+  from $L_0$ to $2\pi$ on $[0,\tfrac12]$.
 
 ---
 
@@ -252,18 +317,17 @@ hence
 $$2\pi\,{}_2F_1(\tfrac13,\tfrac13;1;1)=9.17972422234315725\ldots=L_0 .$$
 
 The hypergeometric term equals $L_0$ at $\kappa=0$ and $2\pi$ at $\kappa=\tfrac12$: it
-**decreases**. The target for the defect is therefore $\mathcal D(\kappa)\le 0$.
+**decreases** (see §3).
 
 ---
 
-### 2. P0 — proof of the exact identity
+### 2. Length formulae
 
 #### 2.1 Framework of the proof
 
-The proof of $L_0$ below uses neither external uniformization nor Lagrange inversion:
-once the hypergeometric form is known, a direct proof suffices.
-all questions of connectivity of $\{|p|<1\}$ and normalization. (The identity
-$\ell(E)=2\pi\sum h_n^2$ remains true and useful elsewhere, but it is off the critical path.)
+The proof of $L_0$ below uses neither exterior uniformization nor Lagrange inversion:
+once the hypergeometric form is known, a direct argument via Lemmas 1–2 suffices.
+(The identity $\ell(E)=2\pi\sum h_n^2$ remains true elsewhere, but it is off the critical path.)
 
 #### 2.2 Notations
 
@@ -323,7 +387,6 @@ $$\ell(T_b)=2\pi\,{}_2F_1\!\left(\tfrac13,\tfrac13;1;b^2\right).$$
 $$L_0=\ell(T_{-1})=\ell\bigl(E(z^3-1)\bigr)=2\pi\frac{\Gamma(1/3)}{\Gamma(2/3)^2}
 =\frac{3\,\Gamma(1/3)^3}{2\pi}=9.179724222343157249\ldots$$
 and $\ell(T_0)=2\pi$ (the unit circle).
-$$
 
 *Proof.* Apply Lemma 1 to $p_b(z)=z^3+b$. The solutions of $p_b(z)=e^{i\psi}$
 are the three cube roots of $e^{i\psi}-b$, and $|p_b'(z)|=3|z|^2=3|e^{i\psi}-b|^{2/3}$
@@ -339,75 +402,11 @@ $2\pi\Gamma(1/3)/\Gamma(2/3)^2=\frac{3\Gamma(1/3)^3}{2\pi}$. $\square$
 for $|b|=1$ the critical value lies on the unit circle (case $p_0=z^3-1$), for $|b|<1$ it
 lies inside. The formula is uniform in $b$.
 
-#### 2.6 Theorem 4 (exact identity P0)
-
-> **Theorem 4.** With the notation of §2.2, set
-
-$$P(\zeta)=\zeta^3+3\zeta,\qquad
-g(\Xi)=\!\!\sum_{P(\zeta)=\Xi}\frac{1}{|\zeta^2+1|},\qquad
-d(\Xi)=\frac{g(\Xi)}{3}-|\Xi|^{-2/3},$$
-$$\Gamma_\kappa=\{\Xi\in\mathbb C:\ |b+\kappa\Xi|=1\},\qquad
-\mathcal D(\kappa)=\int_{\Gamma_\kappa} d(\Xi)\,|d\Xi| .$$
-Then, for every $\kappa\in(0,\tfrac12]$, the integral converges absolutely and
-$$\boxed{\;L(\kappa)=2\pi\,{}_2F_1\!\left(\tfrac13,\tfrac13;1;1-4\kappa^2\right)
-+\kappa^{1/3}\,\mathcal D(\kappa)\;}$$
-Moreover $\kappa^{1/3}\mathcal D(\kappa)=\ell\bigl(E(p)\bigr)-\ell\bigl(T_b\bigr)$:
-**$\mathcal D$ is, at scale $\kappa^{1/3}$, the length difference between the lemniscate of
-$z^3+Az+b$ and that of $z^3+b$** (same $b$).
-$$
-
-*Proof.* By Lemma 1 applied to $p$ and to $p_b$, then subtraction (allowed: both
-integrals converge, see step 3):
-$$L(\kappa)-\ell(T_b)=\int_0^{2\pi}\Bigl[\underbrace{\sum_{p(z)=e^{i\psi}}\frac1{|p'(z)|}}_{\Sigma(\lambda)}
--\ \bigl|e^{i\psi}-b\bigr|^{-2/3}\Bigr]d\psi,\qquad \lambda=e^{i\psi}.$$
-
-*Step 1 (renormalization).* Set $z=q\zeta$, $\Lambda=\lambda-b$, $\Xi=\Lambda/\kappa$.
-Since $A=3q^2$ and $q^3=\kappa$:
-$$p(z)-\lambda=q^3\zeta^3+3q^2\cdot q\zeta+b-\lambda=\kappa\bigl(P(\zeta)-\Xi\bigr),$$
-hence $p(z)=\lambda\iff P(\zeta)=\Xi$, bijectively on the fibers. Moreover
-$p'(z)=3z^2+A=3q^2(\zeta^2+1)$, whence
-$$\Sigma(\lambda)=\frac{1}{3q^2}\,g(\Xi),\qquad
-|\lambda-b|^{-2/3}=(\kappa|\Xi|)^{-2/3}=\frac{|\Xi|^{-2/3}}{q^2},$$
-the last equality because $\kappa^{2/3}=q^2$. Thus the integrand equals $q^{-2}d(\Xi)$.
-
-*Step 2 (contour).* $\lambda$ runs over the unit circle, so $\Xi=(\lambda-b)/\kappa$
-runs over the circle $\Gamma_\kappa$, centered at $-b/\kappa=\sqrt{1-4\kappa^2}/\kappa$ and with
-radius $R=1/\kappa$; $d\psi=|d\lambda|=\kappa\,|d\Xi|$. Thus
-$$L(\kappa)-\ell(T_b)=\frac{\kappa}{q^2}\int_{\Gamma_\kappa}d(\Xi)\,|d\Xi|
-=\kappa^{1/3}\mathcal D(\kappa),$$
-since $\kappa/q^2=\kappa^{1/3}$.
-
-*Step 3 (convergence).* $d$ has exactly three singularities on $\Gamma_\kappa$:
-$\Xi=0$ (image of $\lambda=b$), where $d\sim-|\Xi|^{-2/3}$, integrable; and
-$\Xi=\pm2i$, where $g$ blows up. Now $\Gamma_\kappa$ **passes through $\pm2i$**:
-$|b+2i\kappa|=|v_+|=1$. These two points are precisely the renormalized preimages of the
-critical values $v_\pm$, i.e. the base points of the pencil. Theorem 10 (§4.5) gives
-$\frac13 g\le\frac54|\Xi^2+4|^{-1/2}+\frac16$ in the neighbourhood, i.e. a singularity in
-$|s|^{-1/2}$ along $\Gamma_\kappa$ — integrable. This yields absolute convergence, which
-justifies a posteriori the termwise subtraction.
-
-*Step 4 (identification).* $b^2=1-4\kappa^2$, and Theorem 3 gives
-$\ell(T_b)=2\pi\,{}_2F_1(\frac13,\frac13;1;1-4\kappa^2)$. $\square$
-
-**Clarification on $\mathcal D$.** The status of $\mathcal D$ is not ambiguous; is the
-problem merely relocated? »). Three objective differences from "bounding $L-L_0$":
-
-1. $d(\Xi)$ **does not depend on $\kappa$**: all the dependence on $\kappa$ is in the
- contour $\Gamma_\kappa$, which describes the pencil of circles with base points $\pm2i$.
- We have moved from a family of functions to **one fixed function integrated over a pencil**.
-2. The leading term is in *exact* closed form (not asymptotic) and equals the length
- of a degenerate member of the family: the comparison is intrinsic.
-3. $d$ is explicitly bounded by **elementary** functions (§4), which $L-L_0$ was not.
-
----
-
 ### 3. P3 — monotonicity of the hypergeometric term
 
 > **Proposition.** $\displaystyle H(\kappa):=2\pi\,{}_2F_1(\tfrac13,\tfrac13;1;1-4\kappa^2)$
 > is strictly **decreasing** on $[0,\tfrac12]$, from $H(0)=L_0=9.1797\ldots$ to
-$H(\tfrac12)=2\pi=6.2832\ldots$ In particular $H(\kappa)<L_0$ for $\kappa>0$, and
-
-$$\mathcal D(\kappa)\le 0\ \Longrightarrow\ L(\kappa)\le H(\kappa)<L_0 .$$
+$H(\tfrac12)=2\pi=6.2832\ldots$ In particular $H(\kappa)<L_0$ for $\kappa>0$.
 
 *Proof.* ${}_2F_1(\frac13,\frac13;1;x)=\sum_{n\ge0}\frac{((1/3)_n)^2}{(n!)^2}x^n$ has
 all its coefficients $>0$, hence is strictly increasing on $[0,1]$; and
@@ -417,391 +416,10 @@ from (2.1) and ${}_2F_1(\cdot;0)=1$. $\square$
 Structural reading (Th. 3): $H(\kappa)=\ell(T_b)$ with $|b|=\sqrt{1-4\kappa^2}$
 decreasing from $1$ to $0$; we deform the lemniscate of $z^3-1$ (length $L_0$) toward the
 unit circle (length $2\pi$) by pulling the critical value inward. The decrease is therefore
-geometrically obvious. **The target $\mathcal D\le0$ is indeed the right one**, and instruction 2
-about a reformulation of an incorrect target disappears.
+geometrically natural. The **retained** comparison of Parts III–VII is the splitting
+$L=G+D$.
 
 ---
-
-### 4. Algebraic structure of $g$: reduction to a function of one variable
-
-This is the new technical core. Recall $P(\zeta)=\zeta^3+3\zeta$,
-$g(\Xi)=\sum_k|\zeta_k^2+1|^{-1}$ where $P(\zeta_k)=\Xi$. Note
-$\frac13 g=\sum_k|P'(\zeta_k)|^{-1}$.
-
-#### 4.1 Theorem 5 (the auxiliary cubic)
-
-> **Theorem 5.** Set $u_k=\zeta_k^2+1=\tfrac13P'(\zeta_k)$ and $W=\Xi^2+4$. Then
-$u_1,u_2,u_3$ are **exactly the roots of**
-
-$$u^3+3u^2-W=0 .$$
-
-> In particular $g(\Xi)$ depends on $\Xi$ only through $W=\Xi^2+4$.
-
-*Proof.* Compute the elementary symmetric functions of the $u_k$ using
-$\sum\zeta_k=0$, $\sum_{i<j}\zeta_i\zeta_j=3$, $\zeta_1\zeta_2\zeta_3=\Xi$ (Vieta relations for
-$\zeta^3+3\zeta-\Xi$):
-
-* $e_1=\sum u_k=\sum\zeta_k^2+3=\bigl(\sum\zeta_k\bigr)^2-2\sum_{i<j}\zeta_i\zeta_j+3=-6+3=-3$.
-* $e_2=\sum_{i<j}u_iu_j=\sum_{i<j}\zeta_i^2\zeta_j^2+2\sum\zeta_k^2+3$.
- Now $\sum_{i<j}\zeta_i^2\zeta_j^2=\bigl(\sum_{i<j}\zeta_i\zeta_j\bigr)^2-2\zeta_1\zeta_2\zeta_3\sum\zeta_k=9-0=9$
- and $\sum\zeta_k^2=-6$, hence $e_2=9-12+3=0$.
-* $e_3=\prod u_k=\prod(\zeta_k-i)(\zeta_k+i)$. Since $\prod_k(a-\zeta_k)=P(a)-\Xi$, we have
- $\prod_k(\zeta_k-a)=-(P(a)-\Xi)$, so
- $e_3=\bigl(P(i)-\Xi\bigr)\bigl(P(-i)-\Xi\bigr)=(2i-\Xi)(-2i-\Xi)=\Xi^2+4=W$.
-
-The monic polynomial with roots $u_k$ is $u^3-e_1u^2+e_2u-e_3=u^3+3u^2-W$. $\square$
-
-*Remarks.* (i) $e_2=0$ is none other than $\sum_k 1/P'(\zeta_k)=0$ (sum of residues of
-$1/(P-\Xi)$, zero because $\deg P\ge2$). (ii) $e_3=W$ is the renormalized version of
-the identity, valid for any cubic $p=z^3+Az+b$ with critical values $v_\pm$:
-$$\prod_{p(z_k)=\lambda}\lvert p'(z_k)\rvert=27\,\lvert\lambda-v_+\rvert\,\lvert\lambda-v_-\rvert\qquad\text{(4.1)},$$
-(same proof: $\prod p'(z_k)=27\prod(z_k-iq)(z_k+iq)=27(v_+-\lambda)(v_--\lambda)$).
-(iii) $W=0\iff\Xi=\pm2i$: the base points of the pencil are exactly the points where
-a root $u_k$ vanishes, i.e. where $g=\infty$. $W=4\iff\Xi=0$: double root $u=-2$,
-and $g(0)=1+\frac12+\frac12=2$, $\frac13g(0)=\frac23$.
-#### 4.2 Theorem 6 (normalization: the function $\Psi$)
-
-> **Theorem 6.** Let $\beta$ be a cube root of $1/W$ and let $\mu_1,\mu_2,\mu_3$
-> be the roots of
-
-$$\mu^3-3\beta\mu-1=0 .$$
-
-> Then $\;g(\Xi)=|\beta|\,\Psi(\beta)\;$ where $\;\Psi(\beta):=\sum_k|\mu_k|$.
-> The function $\Psi$ is well defined (independent of the choice of the cube root),
-> invariant under $\beta\mapsto\omega\beta$ ($\omega=e^{2i\pi/3}$) and under conjugation,
-> real-analytic on the disc $|\beta|<2^{-2/3}$, and $\Psi(0)=3$.
-
-*Proof.* Set $\nu_k=1/u_k$. By Theorem 5 (and $u_k\ne0$ as soon as $W\ne0$),
-the $\nu_k$ are roots of $W\nu^3-3\nu-1=0$ (reverse the polynomial:
-$e_1'=e_2/e_3=0$, $e_2'=e_1/e_3=-3/W$, $e_3'=1/e_3=1/W$). With $\nu=\beta\mu$ and
-$W\beta^3=1$:
-$$W\beta^3\mu^3-3\beta\mu-1=0\iff \mu^3-3\beta\mu-1=0 .$$
-Then $g=\sum|\nu_k|=|\beta|\sum|\mu_k|$.
-If one replaces $\beta$ by $\omega\beta$, the set of roots is multiplied by
-$\omega^{-1}$ (if $\mu^3-3\beta\mu-1=0$ then $\mu'=\omega^{-1}\mu$ satisfies
-$\mu'^3-3(\omega\beta)\mu'-1=0$), hence $\Psi(\omega\beta)=\Psi(\beta)$: $\Psi$ does not
-depend on the choice of $\beta$. Invariance under conjugation follows from the real coefficients in
-$\beta$ real and from $\overline{\mu(\bar\beta)}=\mu(\beta)$. The discriminant of
-$\mu^3-3\beta\mu-1$ is $4(3\beta)^3-27=27(4\beta^3-1)$, which vanishes only for
-$\beta^3=\frac14$, i.e. $|\beta|=4^{-1/3}=2^{-2/3}$; the roots are therefore distinct and
-analytic in $\beta$ on $|\beta|<2^{-2/3}$, and non-zero (since $\prod\mu_k=1$), hence
-$|\mu_k|$ is analytic. Finally $\Psi(0)=\sum|\omega^k|=3$. $\square$
-
-In summary:
-$$\boxed{\ \frac{g(\Xi)}{3}=\frac{|\beta|\,\Psi(\beta)}{3},\qquad |\beta|=|\Xi^2+4|^{-1/3}\ }$$
-All the information on the fibers of the cubic is concentrated in **a single function
-$\Psi$ on a disc**, tri-symmetric, real, equal to $3$ at the center.
-
-#### 4.3 Theorem 7 (Cardano representation and lower bound)
-
-> **Theorem 7.** Let $r=|\beta|$. There exist $A,B\in\mathbb C$ with
-
-$$A^3+B^3=1,\qquad AB=\beta,\qquad \mu_k=\omega^kA+\omega^{-k}B\ (k=0,1,2),$$
-
-> and, setting $a=|A|^2+|B|^2$ and $\theta=\arg(A\bar B)$,
-
-$$\Psi(\beta)=\sum_{k=0}^{2}\sqrt{\,a+2r\cos\theta_k\,},\qquad
-\theta_k=\theta+\tfrac{4\pi k}{3}\quad(\text{equidistributed mod }2\pi)\qquad\text{(4.2)}.$$
-Moreover $\Psi(\beta)\ge3$ for all $\beta$, with equality iff $\beta=0$;
-in other words
-$$\frac{g(\Xi)}{3}\ge\lvert\Xi^2+4\rvert^{-1/3}\qquad\text{(4.3)}.$$
-
-*Proof.* Cardano for $\mu^3+p\mu+q=0$ with $p=-3\beta$, $q=-1$: set
-$\mu=A+B$ with $3AB=-p=3\beta$ and $A^3+B^3=-q=1$; the three roots are
-$\omega^kA+\omega^{-k}B$ (each pair $(\omega^kA,\omega^{-k}B)$ satisfies the same two
-equations). Then
-$$|\mu_k|^2=|A|^2+|B|^2+2\,\mathrm{Re}\bigl(\omega^{2k}A\bar B\bigr)=a+2r\cos\theta_k,$$
-because $|A\bar B|=|AB|=r$ and $\overline{\omega^{-k}}=\omega^{k}$. The $\theta_k$ differ by
-$\frac{4\pi}{3}\equiv-\frac{2\pi}{3}$, hence are equidistributed, from which in particular
-$\sum_k\cos\theta_k=0$. The lower bound is the arithmetic-geometric inequality applied to
-$\prod|\mu_k|=|{-1}|=1$:
-$\Psi=\sum|\mu_k|\ge3(\prod|\mu_k|)^{1/3}=3$, with equality iff the $|\mu_k|$ are equal,
-which forces $r\cos\theta_k$ constant and therefore $r=0$. $\square$
-
-*Original version of (4.3)*: by (4.1) and AM–GM,
-$$\Sigma(\lambda)=\sum_k\frac1{|p'(z_k)|}\ \ge\ \frac{3}{\bigl(27|\lambda-v_+||\lambda-v_-|\bigr)^{1/3}}
-=\bigl(|\lambda-v_+|\,|\lambda-v_-|\bigr)^{-1/3},$$
-hence, integrating over $|\lambda|=1$ and by the generalized Lemma 2 (§7.1),
-$$L(\kappa)\ \ge\ G(b):=2\pi\sum_{n\ge0}C_n^{(1/6)}(b)^2 ,$$
-$C_n^{(1/6)}$ = Gegenbauer polynomials. Equality **exactly at $A=0$** (then the three
-$|p'(z_k)|$ are equal). See §7.
-
-#### 4.4 Theorem 8 (global upper bound) — centerpiece
-
-> **ERRATUM.** The condition $r=|W|^{-1/3}\le2^{-2/3}$ is equivalent to $|W|\ge\mathbf 4$, and not
-> $|W|\ge\frac14$ (two occurrences below, plus Th. 9: $r\le\frac14\iff|W|\ge64$).
-> The middle annulus in §6.1 therefore had no valid upper bound. Correction and valid upper bound
-> on the whole plane: above (Th. C).
-
-> **Theorem 8.** For all $\beta$ with $r=|\beta|\le 2^{-2/3}$:
-
-$$\Psi(\beta)\ \le\ 3+2r^2 .$$
-
-> Consequently, for all $\Xi$ such that $W=\Xi^2+4$ satisfies $|W|\ge\tfrac14$:
-
-$$\lvert W\rvert^{-1/3}\le\frac{g(\Xi)}{3}\le\lvert W\rvert^{-1/3}+\tfrac23\lvert W\rvert^{-1}\qquad\text{(4.4)}.$$
-
-*Proof.* By concavity of $\sqrt{\cdot}$ applied to (4.2) and
-$\sum_k(a+2r\cos\theta_k)=3a$:
-$$\Psi(\beta)\le 3\sqrt{a}\qquad\text{(4.5)}.$$
-It remains to bound $a=|A|^2+|B|^2$. With $t_\pm=A^3,B^3$: $t_++t_-=1$, $t_+t_-=\beta^3$,
-hence $t_\pm=\frac{1\pm\sqrt{1-4\beta^3}}{2}$; we choose the determination
-$\mathrm{Re}\sqrt{\cdot}\ge0$ and $t_+$ the corresponding factor, so that
-$\mathrm{Re}(2t_+)\ge1$, i.e.
-$$\tau:=|t_+|\ \ge\ \tfrac12,\qquad |t_-|=\frac{|\beta|^3}{\tau}=\frac{r^3}{\tau}.$$
-Then $a=\tau^{2/3}+r^2\tau^{-2/3}$. The function $\tau\mapsto\tau^{2/3}+r^2\tau^{-2/3}$ is
-increasing as soon as $\tau\ge r^{3/2}$; but $\tau\ge\frac12\ge r^{3/2}$ precisely when
-$r\le2^{-2/3}$. Since $|\sqrt{1-4\beta^3}|\le\sqrt{1+4r^3}$, we have
-$\tau\le\frac{1+\sqrt{1+4r^3}}{2}$, hence with $X:=\Bigl(\frac{1+\sqrt{1+4r^3}}{2}\Bigr)^{2/3}$:
-$$a\ \le\ X+\frac{r^2}{X},\qquad X\le(1+r^3)^{2/3}\le 1+\tfrac23r^3,\qquad X\ge1 .$$
-It therefore suffices to check $9\bigl(X+\frac{r^2}{X}\bigr)\le(3+2r^2)^2=9+12r^2+4r^4$.
-Since $X\ge1$ gives $\frac{r^2}{X}\le r^2$, it suffices that $9X\le9+3r^2+4r^4$, i.e.
-$X\le1+\frac13r^2+\frac49r^4$. With $X\le1+\frac23r^3$, it suffices that
-$$\tfrac23r^3\le\tfrac13r^2+\tfrac49r^4
-\iff \tfrac49r^2-\tfrac23r+\tfrac13\ \ge\ 0 ,$$
-a quadratic with discriminant $\frac49-4\cdot\frac49\cdot\frac13=-\frac{4}{27}<0$: always true.
-Hence $\Psi\le3+2r^2$.
-Finally $\frac13g=\frac13|\beta|\Psi\le\frac13 r(3+2r^2)=r+\frac23r^3$ with $r=|W|^{-1/3}$,
-and $r\le2^{-2/3}\iff|W|\ge\frac14$. The lower bound is (4.3). $\square$
-
-*Quality.* At $\Xi=0$: (4.4) gives $0.6300\le\frac13g\le0.7967$, exact value $\frac23$.
-As $|\Xi|\to\infty$: $\frac13g=|W|^{-1/3}\bigl(1+O(|W|^{-2/3})\bigr)$, the bounds are
-of optimal order.
-
-#### 4.5 Theorem 9 (optimal constant at second order) and Theorem 10 (base points)
-
-> **Theorem 9.** For $r=|\beta|\le\frac14$:
-
-$$\Psi(\beta)\ \le\ 3+\tfrac34\,r^2+\tfrac{5}{2}\,r^3 ,$$
-
-> and this constant $\tfrac34$ is optimal ($\Psi(\beta)=3+\frac34 r^2+O(r^3)$).
-
-*Proof.* We refine (4.5) by keeping two orders. For $t\in[-1,1]$,
-$$\sqrt{1+t}\ \le\ 1+\tfrac t2-\tfrac{t^2}8+\tfrac{t^3}{16}$$
-(for $t\ge0$: alternating series truncated after a positive term; for $t\le0$: all the
-following terms $c_nt^n$, $n\ge4$, are $\le0$ because $\mathrm{sign}(c_n)=(-1)^{n+1}$).
-With $t_k=2r\cos\theta_k/a$ — valid because $a\ge2|AB|=2r$ gives $|t_k|\le1$ — and
-$$\textstyle\sum_k\cos\theta_k=0,\quad \sum_k\cos^2\theta_k=\tfrac32,\quad
-\sum_k\cos^3\theta_k=\tfrac34\cos3\theta\ \le\ \tfrac34,$$
-(the last because $3\theta_k\equiv3\theta \pmod{2\pi}$), we obtain
-$$\Psi=\sqrt a\sum_k\sqrt{1+t_k}\ \le\ 3\sqrt a-\frac{3r^2}{4a^{3/2}}+\frac{3r^3}{8a^{5/2}} .$$
-Now $a\le X+r^2/X\le1+r^2+\frac23r^3$ and $a\ge\tau^{2/3}\ge2^{-2/3}$, hence for $r\le\frac14$:
-$3\sqrt a\le3+\frac32r^2+r^3$, $\frac{3r^2}{4a^{3/2}}\ge\frac{3r^2}{4(1+r^2+\frac23r^3)^{3/2}} \ge\frac{3r^2}{4}(1-\tfrac32r^2-r^3)\ge\frac34r^2-\frac{9}{8}r^4$, and
-$\frac{3r^3}{8a^{5/2}}\le\frac{3r^3}{8}2^{5/3}\le1.19\,r^3$. Combining
-($r\le\frac14$ hence $\frac98r^4\le0.29r^3$):
-$\Psi\le3+\frac34r^2+(1+1.19+0.29)r^3\le3+\frac34r^2+\frac52r^3$. Optimality follows from the
-expansion $a=1+r^2+O(r^3)$, $\Psi=3+\frac32r^2-\frac34r^2+O(r^3)$. $\square$
-
-> **Theorem 10 (neighborhood of base points).** If $|W|\le\frac14$ then
-
-$$\frac{g(\Xi)}{3}\ \le\ \frac{5}{4}\,|W|^{-1/2}+\frac16 .$$
-
-*Proof.* The $u_k$ are roots of $u^2(u+3)=W$ (Th. 5). If $|u|\le\frac12$ then
-$|u+3|\ge\frac52$, hence $|u|\le\sqrt{|W|/2.5}\le\frac12$ as soon as $|W|\le\frac58$: by
-Rouché on $|u|=\frac12$ (compare $3u^2$, of modulus $\frac34$, with $u^3-W$, of modulus
-$\le\frac18+\frac14<\frac34$), there are exactly two roots in $|u|<\frac12$ and one
-in $|u|>\frac12$. For the two small ones, $|u+3|\le\frac72$ gives
-$|u|\ge\sqrt{|W|/3.5}$, i.e. $|u|^{-1}\le\sqrt{3.5}\,|W|^{-1/2}\le1.871|W|^{-1/2}$.
-For the large one, $|u|^2|u+3|=|W|\le\frac14$ with $|u|>\frac12$ forces $|u+3|<1$ hence
-$|u|\ge2$, i.e. $|u|^{-1}\le\frac12$. Hence
-$\frac13g\le\frac13(2\cdot1.871|W|^{-1/2}+\frac12)\le\frac54|W|^{-1/2}+\frac16$. $\square$
-
-#### 4.6 Corollary 11 (elementary upper bound for $d$)
-
-Combining, with $W=\Xi^2+4$:
-
-If $|W|\ge\frac14$ (formula (4.6a)):
-
-$$d(\Xi)\le\bigl(\lvert W\rvert^{-1/3}-\lvert\Xi\rvert^{-2/3}\bigr)+\tfrac23\lvert W\rvert^{-1}.$$
-
-If $|W|\le\frac14$ (formula (4.6b)):
-
-$$d(\Xi)\le\tfrac54\lvert W\rvert^{-1/2}+\tfrac16-\lvert\Xi\rvert^{-2/3}.$$
-
-**No polynomial root appears anymore.** Moreover, for $\lvert\Xi\rvert\ge2\sqrt2$ (hence $\lvert v\rvert:=4/\lvert\Xi\rvert^2\le\frac12$), one has
-
-$$\mathrm{abs}\bigl(\lvert W\rvert^{-1/3}-\lvert\Xi\rvert^{-2/3}\bigr)=\lvert\Xi\rvert^{-2/3}\,\mathrm{abs}\bigl(\lvert1+4\Xi^{-2}\rvert^{-1/3}-1\bigr),$$
-
-and therefore
-
-$$\mathrm{abs}\bigl(\lvert W\rvert^{-1/3}-\lvert\Xi\rvert^{-2/3}\bigr)\le\lvert\Xi\rvert^{-2/3}\bigl((1-\lvert v\rvert)^{-1/3}-1\bigr)\le\frac{3.36}{\lvert\Xi\rvert^{8/3}},$$
-
-using $(1-x)^{-1/3}-1\le\frac{x}{3}(1-x)^{-4/3}\le2^{4/3}\frac{x}{3}$ on $[0,\frac12]$, together with $\tfrac23\lvert W\rvert^{-1}\le\frac{4}{3\lvert\Xi\rvert^2}$. Hence
-
-$$\lvert\Xi\rvert\ge2\sqrt2\Longrightarrow d(\Xi)\le\frac{3.36}{\lvert\Xi\rvert^{8/3}}+\frac{4}{3\lvert\Xi\rvert^2}\qquad\text{(4.7)}.$$
-
-#### 4.7 Lemma 12 (fine local upper bound near $\Xi=0$)
-
-For the central annulus, (4.4) suffices, but a direct version is tighter.
-
-**Lemma 12.** For $|\Xi|\le\frac13$: $\frac13 g(\Xi)\le\frac34$, hence
-
-$$d(\Xi)\le\tfrac34-\lvert\Xi\rvert^{-2/3}\le-\tfrac12\lvert\Xi\rvert^{-2/3}.$$
-
-*Proof.* Localization of the three roots of $P(\zeta)=\Xi$ for $|\Xi|\le\frac13$.
-(i) *Bounded roots* : if $|\zeta|>1.8$ then $|\zeta^2+3|\ge|\zeta|^2-3>0.24$ and
-$|\Xi|=|\zeta||\zeta^2+3|>0.432>\frac13$ ; hence $|\zeta|\le1.8$.
-(ii) *Central root* : Rouché on $|\zeta|=\frac12$ compares $3\zeta$ (modulus $1.5$) to
-$\zeta^3-\Xi$ (modulus $\le\frac18+\frac13<1.5$) : one root in $|\zeta|<\frac12$, and
-then $|\Xi|\ge|\zeta|(3-\frac14)$ gives $|\zeta|\le\frac{1/3}{2.75}=0.1213$, hence
-$|u|=|1+\zeta^2|\ge1-0.0148=0.9852$, i.e., $|u|^{-1}\le1.0151$.
-(iii) *Lateral roots* : $P(\pm i\sqrt3)=0$, $P'(\pm i\sqrt3)=-6$. With
-$\zeta=i\sqrt3+\epsilon$, $P(\zeta)-\Xi=-6\epsilon+3i\sqrt3\,\epsilon^2+\epsilon^3-\Xi$ ;
-on $|\epsilon|=\frac12$, $|6\epsilon|=3$ and
-$|3\sqrt3\epsilon^2+\epsilon^3-\Xi|\le1.299+0.125+0.334<3$ : one root in
-$|\epsilon|<\frac12$, and $6|\epsilon|\le|\epsilon|(3\sqrt3\cdot\frac12+\frac14)+\frac13$
-gives $|\epsilon|\le\frac{1/3}{3.1519}=0.1058$. Then
-$u=\zeta^2+1=-2+2i\sqrt3\,\epsilon+\epsilon^2$ and
-$|u|\ge2-2\sqrt3(0.1058)-0.0112=1.6224$, i.e., $|u|^{-1}\le0.6164$ ; same at $-i\sqrt3$.
-(iv) The three disks are disjoint ($\sqrt3>1$), hence exhaust the roots. Total :
-$\frac13g\le\frac13(1.0151+2\times0.6164)=0.7493\le\frac34$.
-Finally $\frac34\le\frac12|\Xi|^{-2/3}$ iff $|\Xi|\le(3/2)^{-3/2}=0.544$, true. $\square$
-
----
-
-### 5. Uniform geometric lemmas on the family
-
-$\Gamma_\kappa$ : center $c=\sqrt{1-4\kappa^2}/\kappa>0$, radius $R=1/\kappa$,
-$R^2-c^2=4$, base points $\pm2i$. Distance from the origin to the circle :
-$$\delta_\kappa=R-c=\frac{1-\sqrt{1-4\kappa^2}}{\kappa}=\frac{4\kappa}{1+\sqrt{1-4\kappa^2}}
-\in(0,2],\qquad 2\kappa\le\delta_\kappa\le4\kappa .$$
-
-**Lemma 13 (arc inside a disk).** For any circle $\Gamma$ of radius $R$ and any $r>0$:
-
-- if $R\le r$:
-  $$
-  \mathrm{len}\bigl(\Gamma\cap \overline D(0,r)\bigr)\ \le\ 2\pi R\le2\pi r ;
-  $$
-- if $R>r$:
-  $$
-  \mathrm{len}\bigl(\Gamma\cap \overline D(0,r)\bigr)\ \le\ \pi r .
-  $$
-
-*Proof.* If $R\le r$ it is trivial. If $R>r$, the intersection is a single arc
-(two circles intersect in $\le2$ points), of half-angle $\alpha$. If $\alpha>\frac\pi2$
-the arc contains a semicircle, of diameter $2R>2r$, impossible in $\overline D(0,r)$.
-Hence $\alpha\le\frac\pi2$ and its chord $2R\sin\alpha\le2r$ ; by concavity
-$\sin\alpha\ge\frac{2\alpha}{\pi}$, whence $\alpha\le\frac{\pi r}{2R}$ and
-$\mathrm{len}=2R\alpha\le\pi r$. $\square$
-
-> **Lemma 14 (tail in $|\Xi|^{-2}$).** For any circle $\Gamma$ and any $\rho>0$ :
-
-$$\int_{\Gamma\cap\{|\Xi|\ge\rho\}}\frac{|d\Xi|}{|\Xi|^2}\ \le\ \frac{8\pi}{\rho},
-\qquad\text{and}\qquad
-\int_{\Gamma\cap\{|\Xi|\ge\rho\}}\frac{|d\Xi|}{|\Xi|^{8/3}}\ \le\ \frac{6\pi}{\rho^{5/3}} .$$
-
-*Proof.* Dyadic decomposition $\Gamma_j=\Gamma\cap\{\rho2^j\le|\Xi|<\rho2^{j+1}\}$.
-By Lemma 13, $\mathrm{len}(\Gamma_j)\le\mathrm{len}(\Gamma\cap\overline D(0,\rho2^{j+1})) \le2\pi\rho2^{j+1}$. Hence
-$\int\le\sum_j\frac{4\pi\rho2^{j}}{\rho^s2^{js}}=\frac{4\pi}{\rho^{s-1}}\sum_j2^{-j(s-1)} =\frac{4\pi}{\rho^{s-1}}\frac{1}{1-2^{1-s}}$, i.e., $8\pi\rho^{-1}$ for $s=2$ and
-$\frac{4\pi}{1-2^{-5/3}}\rho^{-5/3}\le6\pi\rho^{-5/3}$ for $s=\frac83$. $\square$
-
-> **Lemma 15 (lower bound for the near arc).** If $\delta=\delta_\kappa<\rho\le2$, then
-
-$$\int_{\Gamma_\kappa\cap \overline D(0,\rho)}|\Xi|^{-2/3}\,|d\Xi|\ \ge\ 6\bigl(\rho^{1/3}-\delta^{1/3}\bigr).$$
-
-*Proof.* On $\Gamma_\kappa$, write $\Xi=\xi+i\eta$ with
-$\xi=c-\sqrt{R^2-\eta^2}$. For $|\eta|\le\sqrt{R^2-c^2}=2$ we have $\xi\in[-\delta,0]$, hence
-$|\xi|\le\delta$ and $|\Xi|\le|\eta|+\delta$ ; moreover $|d\Xi|\ge|d\eta|$. The sub-arc
-$\{|\eta|\le\rho-\delta\}$ is contained in $\overline D(0,\rho)$, whence
-$$\int_{\Gamma\cap \overline D(0,\rho)}|\Xi|^{-2/3}|d\Xi|
-\ \ge\ 2\int_0^{\rho-\delta}(\eta+\delta)^{-2/3}d\eta=6\bigl(\rho^{1/3}-\delta^{1/3}\bigr).\ \square$$
-
-*Refinement.* $|\Xi|^2=\xi^2+\eta^2\le\delta^2+\eta^2$ gives the better bound
-$2\int_0^{\sqrt{\rho^2-\delta^2}}(\eta^2+\delta^2)^{-1/3}d\eta\ge6\rho^{1/3}-2C_\star\delta^{1/3}$
-with $C_\star=\int_0^\infty\bigl(t^{-2/3}-(1+t^2)^{-1/3}\bigr)dt=2.2405\ldots<\tfrac52$
-(convergence : $t^{-2/3}$ at $0$, and $t^{-2/3}-(1+t^2)^{-1/3}\le\tfrac13t^{-8/3}$ at
-$+\infty$) ; the loss coefficient changes from $6$ to $2C_\star<4.5$. It is this version that must be used to
-optimize $\kappa_0$ ; we keep the simple version above for readability.
-
----
-
-### 6. P1 — effective local decay
-
-#### 6.1 Assembly
-
-Fix $\rho\in(0,\frac13]$ and split $\Gamma_\kappa$ into three parts :
-$$\mathcal D(\kappa)=\underbrace{\int_{|\Xi|\le\rho}}_{N}+\underbrace{\int_{\rho<|\Xi|\le2\sqrt2}}_{M}
-+\underbrace{\int_{|\Xi|>2\sqrt2}}_{F}\ d\,|d\Xi|.$$
-
-**(N) Central zone.** Lemma 12 + Lemma 13 + Lemma 15, valid as soon as $\delta_\kappa<\rho$ :
-$$N\ \le\ \tfrac34\,\mathrm{len}(\Gamma_\kappa\cap \overline D(0,\rho))-6(\rho^{1/3}-\delta_\kappa^{1/3})
-\ \le\ \tfrac34\pi\rho-6\rho^{1/3}+6\,\delta_\kappa^{1/3}. \tag{6.1}$$
-With $\rho=\frac13$ : $\;N\le0.7854-4.1602+6\delta_\kappa^{1/3}=-3.3748+6\delta_\kappa^{1/3}$.
-
-**(F) Far field.** By (4.7) and Lemma 14 with $\rho'=2\sqrt2$ :
-$$F\ \le\ 3.36\cdot\frac{6\pi}{(2\sqrt2)^{5/3}}+\frac43\cdot\frac{8\pi}{2\sqrt2}
-\ \le\ 3.36\cdot 3.3322+11.848\ =\ 23.05 . \tag{6.2}$$
-This bound is **uniform in $\kappa$** but crude (the dyadic factor costs $\times4$
-and (4.7) $\times2$) ; the true contribution is $\approx0.5$. It must be tightened
-(see §6.3).
-
-**(M) Middle annulus.** This is the only zone containing the base points $\pm2i$. There we use
-(4.6) : on $\{|W|\ge\frac14\}$, $d\le|W|^{-1/3}+\frac23|W|^{-1}-|\Xi|^{-2/3}$ ;
-on $\{|W|\le\frac14\}$ (two small disks of radius $\approx\frac1{16}$ around
-$\pm2i$), $d\le\frac54|W|^{-1/2}+\frac16$. Both upper bounds are **elementary** and
-$|W|=|\Xi-2i||\Xi+2i|$ is parametrized explicitly along $\Gamma_\kappa$ : setting
-$\Xi=c+Re^{i\varphi}$ and $\pm2i=c+Re^{\pm i\varphi_0}$ (with $\cos\varphi_0=-c/R$),
-$$|W|=4R^2\left|\sin\frac{\varphi-\varphi_0}{2}\right|\left|\sin\frac{\varphi+\varphi_0}{2}\right| ,$$
-so that $M$ reduces to one-variable trigonometric integrals, no polynomial. In particular, **uniformly in $\kappa$**,
-$$\int_{\Gamma_\kappa\cap\{|W|\le1/4\}}\Bigl(\tfrac54|W|^{-1/2}+\tfrac16\Bigr)|d\Xi|
-\ \le\ \tfrac54\cdot 2\cdot\!\!\int_0^{1/16}\!\!\frac{2\,dt}{\sqrt{4t}}\cdot(1+o(1))+\tfrac16\cdot\tfrac12
-\ \le\ 1.3 ,$$
-the singularity $|s|^{-1/2}$ being integrable and localized.
-
-#### 6.2 Effective conditional statement
-
-> **Proposition 16.** Let $\mathcal F:=\sup_{\kappa\le1/12}(M+F)$ be the
-> contribution outside the disk $\overline D(0,\frac13)$, bounded by (6.2) and §6.1(M). If
-
-$$6\,\delta_\kappa^{1/3}\ <\ 3.3748-\mathcal F ,$$
-
-> then $\mathcal D(\kappa)<0$, hence $L(\kappa)<H(\kappa)<L_0$. Explicitly, with
-$\delta_\kappa\le4\kappa$ :
-
-$$\kappa\ \le\ \kappa_0:=\frac14\left(\frac{3.3748-\mathcal F}{6}\right)^{3}
-\ \Longrightarrow\ \mathcal D(\kappa)<0 .$$
-
-This is a **written and effective upper bound** : the only remaining unknown is the
-numerical constant $\mathcal F$, which now depends only on integrals of elementary functions
-(powers of $|\Xi|$ and $|\Xi^2+4|$) on a circle.
-
-#### 6.3 What remains to be done for P1, and why it is now settled in advance
-
-Bound (6.2) is too loose by a factor $\sim50$ ; three obvious tightenings, all
-elementary :
-
-1. replace the dyadic decomposition of Lemma 14 by the exact integral
- $\oint_{|\Xi-c|=R}\frac{|d\Xi|}{|\Xi-a|^2}=\frac{2\pi R}{|R^2-|c-a|^2|}$, which for
- $a=0$ equals exactly $\frac{2\pi R}{R^2-c^2}=\frac{\pi}{2\kappa}$ — one must then
- subtract the part $|\Xi|\le\rho$, also exact ;
-2. replace (4.7) by (4.6) without passing through $|\Xi|^{-8/3}$ (the difference
- $|W|^{-1/3}-|\Xi|^{-2/3}$ changes sign and partially cancels) ;
-3. use the refinement of Lemma 15 (coefficient $2C_\star<5$ instead of $6$).
-The theoretical lower bound of the process is $\kappa_0\to$ the true sign change threshold of $\mathcal D$, which is $\approx2.4\cdot10^{-2}$; the above scheme cannot therefore do better, but a $\kappa_0$ of the order of $10^{-3}$ is attainable with the constants already proven. **No new idea is required**: only the evaluation of four explicit trigonometric integrals.
-
----
-
-### 8. Consistency (P3)
-
-| Quantity | Closed value | Decimal | File |
-|---|---|---|---|
-| $L_0$ | $2\pi\Gamma(1/3)/\Gamma(2/3)^2=3\Gamma(1/3)^3/(2\pi)$ | $9.179724222343157249$ | $9.17972422234$ ✓ |
-| $H(\frac12)=\ell(T_0)$ | $2\pi$ | $6.283185307$ | unit circle ✓ |
-| $\frac13g(0)$ | $\frac23$ | $0.6\overline6$ | ✓ |
-| $\mathcal D(0^+)$ | $-4\mathcal K$ | $-1.6252$ | ✓ (unchanged) |
-| $G(-1)$ | $L_0$ | ✓ | new |
-
----
-
-### 9. Status and next steps
-
-**Closed this round.** P0 (Th. 4), P0' (Th. 3), P3 (§3, §8), the structure $g=|\beta|\Psi(\beta)$ (Th. 5–6), the global estimate (Th. 8), the optimal constant $\frac34$ (Th. 9), the behavior at base points (Th. 10), the three uniform geometric lemmas (13–15), the Gegenbauer lower bound (Th. 17).
-
-**Remaining.** (a) evaluate the four trigonometric integrals of §6.1(M)+(F) to fix $\mathcal F$ and thus $\kappa_0$ (P1); (b) carry out the first variation of §7.3 with the Cauchy estimates on $\Psi$ (P2).
-
-**What is definitively out of the critical path.** The exterior uniformization and the capacity normalization (not used); $C=1$, $|\delta|\le\frac1{250}$, $M_2$, $\eta$,
-
-formula », it is « evaluate explicit elementary integrals ».
 
 ---
 
@@ -883,7 +501,7 @@ D:=\int_0^{2\pi}\frac{\Sigma(\zeta)-3}{3|\Pi|^{1/3}}\,d\phi .$$
 > ($\Leftrightarrow$, not $\Leftarrow$: the reformulation loses nothing).
 
 This is the Gegenbauer bound of the previous rounds, but obtained **pointwise in $\phi$** and not via an integral inequality: the positivity is *under* the integral.  
-**This is the decisive point:** $D$ is the integral of a pointwise $\ge0$ quantity, so the triangle inequality loses **nothing** — exactly the opposite of the situation documented elsewhere (regular cancellation↔wings; any triangle bound explodes). The historical lock disappears by a change of splitting.
+**This is the decisive point:** $D$ is the integral of a pointwise $\ge0$ quantity, so the triangle inequality loses **nothing** — exactly the opposite of a cancellation-based comparison (where any triangle bound explodes). The splitting $L=G+D$ therefore supports a direct majorization of the defect.
 
 **Quantitative diagnostic (numerical, not used in the proof).**
 $$\frac{D}{\Delta_G}\in[0.49756,\ 0.50141]\quad\text{for } \kappa\in[10^{-4},\tfrac12],$$
@@ -1023,59 +641,12 @@ $$\beta=0.9:\ \bigl|\{\theta:|\cos\theta+\beta|\le\tfrac12\}\bigr|=\pi-\arccos(-
 
 $$\beta=1:\qquad\qquad\qquad\qquad\ \ =\pi-\tfrac{2\pi}3=1.0472 .$$
 
-> The flaw in the proof of the previous round is in the truncated regime: the truncated term is indeed $\pi$, but the **other** term keeps moving, with derivative
-$-\bigl(1-(\lambda-\beta)^2\bigr)^{-1/2}<0$, without compensation.
-
-The monotonicity of $G$ (and not of $\mathcal A_F$ for all $F$) remains **true numerically**
-(forward difference $>0$ on $2001$ nodes, minimum $9.3\cdot10^{-8}$ attained near
-$\beta_0=0$ where $G'=0$ by parity) but is **no longer proved**. It is in any case not what
-is needed: the quantitative version is required.
-
-> **Lemma E' (numerical, to be proved).** $\varepsilon\mapsto\Delta_G(\varepsilon)/\varepsilon^{1/6}$
-> decreases on $(0,\frac12]$, from $2^{1/3}B(\frac23,\frac12)=3.2595538$ at $0^+$ to
-
-$$2^{1/6}\bigl(L_0-G(0)\bigr)=2^{1/6}\Bigl[2^{1/3}B(\tfrac16,\tfrac12)-\frac{2\pi\Gamma(2/3)}{\Gamma(5/6)^2}\Bigr]
-=2.8086786\ldots$$
-Hence $\Delta_G\ge2.80867\,\varepsilon^{1/6}\ \ge\ 2.80867\,\kappa^{1/3}$
-(the last step by $\varepsilon=\frac{2\kappa^2}{1+\beta_0}\ge\kappa^2$).
-*Status: verified on $2\cdot10^4$ nodes (forward difference $\le-2\cdot10^{-5}$); hypergeometric
-proof to be written (§8).*
-
-
 ---
-
-### 8. Final reduction: a single inequality without $\kappa$
-
-Set $\Omega:=\dfrac{|\Pi|}{\kappa^2}=\dfrac{2|\cos\phi+\beta_0|}{\kappa^2}$
-(hence $g=\Omega^{-1/3}$) and $\mathcal N(\Omega):=\mathcal S^\sharp(\Omega^{-1/3})-3$.
-By Theorems B and D,
-$$D\ \le\ \bar D:=\frac{2}{3\kappa^{2/3}}\int_0^\pi\frac{\mathcal N(\Omega(\phi))}{\Omega(\phi)^{1/3}}\,d\phi
-\ =\ \frac23\,Q(\kappa)\,\kappa^{1/3},\qquad
-Q(\kappa):=\frac1\kappa\int_0^\pi\frac{\mathcal N(\Omega)}{\Omega^{1/3}}\,d\phi .$$
-
-> **Theorem G (reduction, exact).** Under Lemma E', the following implication holds:
-
-$$\sup_{0<\kappa\le\frac12}Q(\kappa)\ \le\ \frac32\cdot2.80867=4.21301
-\qquad\Longrightarrow\qquad L(\kappa)<L_0\ \ \forall\kappa\in(0,\tfrac12],$$
-and hence, by Theorem F, for **all** the critical-on-$E$ family (all branches).
-$$
-
-**State of the target inequality (numerical).**
-$$Q(\kappa)\in[3.6467,\ 3.6937],\qquad \sup Q=3.69366\ \text{at }\kappa=0.3221,$$
-on a grid covering $\kappa\in[10^{-6},\frac12]$: **margin $14.1\%$**. Keeping
-$\varepsilon^{1/6}$ instead of $\kappa^{1/3}$, the actual margin is $\bar D/\Delta_G\le0.78016$
-(i.e., $22\%$).
-
-**Ceiling of the radial method (numerical).** Replacing $\mathcal S^\sharp$ by
-$\sup_{|\zeta|=g^3}\Sigma$ (optimal radial upper bound), we obtain
-Hence the radial bound in $|\Pi|$ suffices for the chain.
-$0.5014\to0.5710$ on a budget of $1$.* The radial program is structurally viable —
-it is the correct repair of (F.3).
 
 # Part IV — Chain of upper bounds and master inequality $(\star)$
 
-## EHP $d=3$ — the complete chain of upper bounds for the splitting $L=G+D$
-*Direct continuation of Part III (keeping Theorems C, D, E and Lemma E). We (i) write the elementary integrals, (ii) treat monotonicity of $\mathcal N(\Omega)\Omega^{-1/3}$, (iii) prove a lower bound for $\Delta_G$, (iv) close the chain $D<\Delta_G$ over every $\kappa\in(0,\frac12]$.*
+## Retained chain for the splitting $L=G+D$
+*Continuation of Part III (Theorems C, D, E and Lemma E). We (i) write elementary integrals, (ii) treat monotonicity of $\mathcal N(\Omega)\Omega^{-1/3}$, (iii) prove a lower bound for $\Delta_G$, (iv) close $D<\Delta_G$ over $\kappa\in(0,\frac12]$ via $(\star)$ and Parts V–VII.*
 
 ### 1. Exact reduction: the variable $\varepsilon$
 
@@ -1229,6 +800,29 @@ $$
 
 and $M(0^+)=B\bigl(\tfrac12,\tfrac23\bigr)=2{,}5871096\ldots$
 
+**Factor dictionary (to avoid mixing normalizations).** With the retained identities
+$\kappa^2=\varepsilon(1-\varepsilon)$ and $\Delta_G=2^{1/3}\varepsilon^{1/6}M(\varepsilon)$:
+
+- $B\bigl(\tfrac12,\tfrac23\bigr)=B\bigl(\tfrac23,\tfrac12\bigr)\approx2{,}58711$;
+- as $\varepsilon\to0^+$, $M(\varepsilon)\to B\bigl(\tfrac12,\tfrac23\bigr)$, hence
+  $$
+  \Delta_G\sim 2^{1/3}B\bigl(\tfrac12,\tfrac23\bigr)\,\varepsilon^{1/6}
+  \approx 3{,}25955\,\varepsilon^{1/6};
+  $$
+- since $\kappa^2=\varepsilon(1-\varepsilon)\sim\varepsilon$, one has $\kappa^{1/3}\sim\varepsilon^{1/6}$, and therefore
+  $$
+  \frac{\Delta_G}{\kappa^{1/3}}\ \longrightarrow\ 2^{1/3}B\bigl(\tfrac12,\tfrac23\bigr)
+  \approx 3{,}25955
+  \qquad(\varepsilon\to0^+).
+  $$
+  In particular the asymptotic coefficient is **$3{,}25955$**, not a smaller endpoint
+  constant of the form $2{,}808\ldots$ (the latter appeared only in an abandoned
+  numerical monotonicity approach and is **not** used here).
+- On $(0,\tfrac12]$ one always has $\varepsilon(1-\varepsilon)\le\varepsilon$, hence
+  $\kappa^{1/3}=(\varepsilon(1-\varepsilon))^{1/6}\le\varepsilon^{1/6}$. The proved lower bound of
+  Theorem $\Delta'$ is written in the $\varepsilon$-chart; conversion to a $\kappa^{1/3}$-budget
+  for $(\star)$ uses $\kappa^{1/3}=(\varepsilon(1-\varepsilon))^{1/6}$ exactly.
+
 *Proof.* By Lemma 2 applied to $\varepsilon$ and to $\varepsilon=0$,
 $$\Delta_G=L_0-G=2^{1/3}\int_0^1\bigl[y^{-1/3}-|y-\varepsilon|^{-1/3}\bigr]\frac{dy}{\sqrt{y(1-y)}}$$
 (we swapped $y=1-x$; for $\varepsilon=0$, $\int_0^1y^{-1/3}\frac{dy}{\sqrt{y(1-y)}} =B(\frac12,\frac16)$ indeed gives $L_0=2^{1/3}B(\frac16,\frac12)$). The change
@@ -1252,10 +846,13 @@ $$M(\varepsilon)\ \ge\ B\bigl(\tfrac12,\tfrac23\bigr)+T(\varepsilon)-E(\varepsil
 T(\varepsilon):=\int_{1/\varepsilon}^\infty\!|N|,\quad
 E(\varepsilon):=\int_{1/2}^{1/\varepsilon}\!|N|\Bigl[\tfrac1{\sqrt{1-\varepsilon\upsilon}}-1\Bigr],$$
 with $T(\varepsilon)\ge\frac25\varepsilon^{5/6}$. If furthermore
-$E(\varepsilon)\le\frac75\varepsilon^{5/6}$ (**V1** of §6), then
+$E(\varepsilon)\le\frac{181}{100}\varepsilon^{5/6}$ on $(0,\frac15]$
+(Prop. V1; the weaker $\frac75$ would also suffice for the boxed form), then
 $$\boxed{\ M(\varepsilon)\ \ge\ B\bigl(\tfrac12,\tfrac23\bigr)-\varepsilon^{5/6}
 \qquad\text{and}\qquad
 \Delta_G\ \ge\ 2^{1/3}\bigl[B(\tfrac12,\tfrac23)\,\varepsilon^{1/6}-\varepsilon\bigr].\ }$$
+(On $[\frac15,\frac12]$ the closure uses the chord form of Part VI rather than this
+$\varepsilon^{5/6}$-budget alone.)
 *Proof.* $N>0$ on $(0,\frac12)$ and $N<0$ on $(\frac12,\infty)$ (since
 $\upsilon^{-1/3}>|\upsilon-1|^{-1/3}\iff\upsilon<|\upsilon-1|\iff\upsilon<\frac12$). Write
 $\frac1{\sqrt{1-\varepsilon\upsilon}}=1+r$, $r\ge0$:
@@ -1271,11 +868,10 @@ hence $T\ge\frac13\int_{1/\varepsilon}^\infty\upsilon^{-11/6}d\upsilon=\frac25\v
 (legitimate since $\frac1\varepsilon\ge2$). Finally
 $\frac75-\frac25=1$, and $\varepsilon^{1/6}\varepsilon^{5/6}=\varepsilon$. $\square$
 
-**Comparison.** Lemma E' (not proved) gave $\Delta_G\ge2.80867\,\kappa^{1/3}$;
-Theorem $\Delta'$ gives, at $\varepsilon=\frac12$,
+At $\varepsilon=\frac12$, Theorem $\Delta'$ gives
 $\Delta_G\ge2^{1/3}\bigl[2.5871\cdot0.8909-0.5\bigr]=2.2739$ (exact value $2.5022$), and as
 $\varepsilon\to0$ the optimal asymptotics $2^{1/3}B(\frac12,\frac23)\varepsilon^{1/6}$. This
-lower bound, **proved**, is used in $(\star)$; Lemma E' becomes unnecessary.
+lower bound is used in $(\star)$.
 
 ---
 
@@ -1344,15 +940,13 @@ $$\boxed{\ \Sigma\ \le\ 2\sqrt{3g}+\frac1{2g}\ }
 \qquad\text{i.e.}\qquad
 \Sigma-3\ \le\ \mathcal N_A(\Omega):=2\sqrt3\,\Omega^{-1/6}+\tfrac12\Omega^{1/3}-3 .$$
 
-*Proof.* By Theorem M and Lemma $A^\sharp$ it suffices to show
-$6A^\sharp+4(A^\sharp)^{-1/2}\le\bigl(2\sqrt{3g}+\frac1{2g}\bigr)^2 =12g+\frac{2\sqrt3}{\sqrt g}+\frac1{4g^2}$. For $g\ge3^{-1/3}$ we have $\xi_+\ge g$ (since
-$\xi_+^{3/2}=\frac{1+\sqrt{1+4g^3}}2\ge g^{3/2}$), hence the branch $\xi_+$ equals
-$\xi_++\frac{g^2}{\xi_+}$ with $\xi_+=g\bigl(1+\eta\bigr)$, $\eta\le\frac1{3g^{3/2}}$, so
-$A^\sharp\le2g+g\eta^2\le2g+\frac1{9g^2}$; the inequality becomes
-$\frac{2}{3g^2}+\frac4{\sqrt{A^\sharp}}\le\frac{2\sqrt3}{\sqrt g}+\frac1{4g^2}$, true as soon as
-$g\ge0.755$ because $\frac4{\sqrt{2g}}=\frac{2.828}{\sqrt g}$. The segment
-$g\in[3^{-1/3},0.755]$ is a one-variable algebraic inequality
-(**V2** of §6; margin verified: $\sup_{g\ge3^{-1/3}}\bigl(\sqrt{6A^\sharp+4(A^\sharp)^{-1/2}} -2\sqrt{3g}\bigr)g=0.46735<\frac12$). $\square$
+*Proof (logical dependence).* By Theorem M and Lemma $A^\sharp$, the claimed
+$\mathcal N_A$ follows once $6A^\sharp+4(A^\sharp)^{-1/2}\le\bigl(2\sqrt{3g}+\frac1{2g}\bigr)^2$
+for $g\ge3^{-1/3}$. The **definitive** verification is Proposition V2
+(Part VII §2.4): $A^\sharp=m^2+n^2$ with the rational parametrization, and
+$\mathcal C(w)\ge q(\sqrt w)>0$ on $w\le\frac14$, which covers the whole zone
+$\Omega\le3$ since $3^{-1/3}>2^{-4/3}$. (Do not use asymptotic $\eta$-bounds for
+$A^\sharp$; the argument is the rational parametrization + Prop. V2.) $\square$
 
 #### 4.4 Region $\Omega\ge3$: the upper bound $\mathcal N_B$
 
@@ -1395,65 +989,12 @@ This is what makes it possible to avoid the open question "Is $\Sigma$ monotone 
 
 ---
 
-### 5. Assembly: the closed chain
+### 5. Passage to Parts VI–VII
 
->  This §5 is **replaced** by
-> Part VI §1–3, which writes the four quadratures in closed form and
-> proves the **uniform** bound $\mathcal I/\kappa\le3{,}797$ (Theorems Z, W, $\Lambda$, U),
-> whereas what follows only gave a table of values. Two corrections:
-> 1. the antiderivative $J(\Omega_1)$ below contains a typo — the central term is
-$\int\frac12d\Omega=\frac{\Omega_1}2$, not $\frac3{10}\Omega_1^{5/3}$ (hence $J(3)=4{,}1396$
-> and not $4{,}5117$); the error was **conservative**, the bounds of the table remain
-> valid;
-> 2. the exact value of $\mathcal I/\kappa$ **with the upper bound $\mathcal N$** is $3{,}3768$
-> ($\varepsilon\to0$) to $3{,}5174$ ($\varepsilon=\frac12$); the note "where the margin goes"
-> compares to $2{,}438=\frac32D/\kappa^{1/3}$ (with $\Sigma$ exact). Correct decomposition of
-> the loss: $\mathcal N$ costs $+39\%$ ($2{,}438\to3{,}377$) and the quadratures $+8\%$
-> ($3{,}377\to3{,}797$), not $+58\%$ in one lump.
-We set $\mathcal N:=\mathcal N_A$ on $\{\Omega\le3\}$ and $\mathcal N:=\mathcal N_B$ on $\{\Omega\ge3\}$, permissible by M$_A$/M$_B$. Note that $\{\Omega\le3\}=\{|\upsilon-1|\le d_0\}$ with $d_0:=\frac{3(1-\varepsilon)}4$, and that $1+d_0\le\frac1\varepsilon$ for $\varepsilon\le\frac12$ (since $\frac74\varepsilon-\frac34\varepsilon^2\le1$).
-
-**Zone A (chart $\Omega$).** With $J(\Omega_1):=\int_0^{\Omega_1}\mathcal N_A\Omega^{-1/3}d\Omega =4\sqrt3\,\Omega_1^{1/2}+\frac3{10}\Omega_1^{5/3}-\frac92\Omega_1^{2/3}$ :
-$$J_1:=J(1)=4\sqrt3+\tfrac3{10}-\tfrac92=2.7282032,\qquad
-J_2:=J(3)-J(1)=1.7834946,$$
-and, by bounding the weight $w_\varepsilon$ by its supremum on each piece
-($W_1:=\sup_{\Omega\le1}w_\varepsilon$, $W_2:=\sup_{\Omega\le3}w_\varepsilon$, suprema attained at the right endpoint because the branch $\upsilon_-$ dominates) :
-$$\mathrm A(\varepsilon)\ \le\ \frac{1-\varepsilon}4\bigl[W_1(\varepsilon)J_1+W_2(\varepsilon)J_2\bigr].$$
-
-**Zone B (chart $\upsilon$).** With $\Omega=\frac{4|\upsilon-1|}{1-\varepsilon}$ :
-$$\mathrm B(\varepsilon)\le\frac34\cdot\frac{1-\varepsilon}4\,\Lambda_1(\varepsilon)
-+\frac74\Bigl(\frac{1-\varepsilon}4\Bigr)^{4/3}\!\Lambda_2(\varepsilon),\qquad
-\Lambda_p(\varepsilon):=\!\!\int\limits_{|\upsilon-1|\ge d_0}\!\!
-\frac{d\upsilon}{|\upsilon-1|^{p'}\sqrt{\upsilon(1-\varepsilon\upsilon)}},$$
-$p'=1$ for $\Lambda_1$, $p'=\frac43$ for $\Lambda_2$ ; $\Lambda_1$ is elementary (logarithms),
-$\Lambda_2$ is bounded by extracting $\frac1{\sqrt{1-\varepsilon\upsilon}}$ piecewise.
-
-**Result.** $\dfrac{\mathcal I}{\kappa}\le\dfrac{\mathrm A+\mathrm B}{\sqrt{1-\varepsilon}}$ and the right-hand side of $(\star)$ equals
-$\dfrac{3\cdot2^{1/3}}2\dfrac{B(\frac12,\frac23)-\varepsilon^{5/6}}{(1-\varepsilon)^{1/6}}$ :
-
-| $\varepsilon$ | $W_1$ | $W_2$ | $\Lambda_1$ | $\Lambda_2$ | A | B | $\mathcal I/\kappa\le$ | threshold $(\star)$ | ratio |
-|---|---|---|---|---|---|---|---|---|---|
-| $10^{-6}$ | 2.049 | 2.756 | 3.072 | 2.367 | 2.626 | 1.229 | **3.855** | 4.889 | 0.788 |
-| $0.01$ | 2.058 | 2.737 | 3.097 | 2.436 | 2.598 | 1.237 | **3.855** | 4.857 | 0.794 |
-| $0.06$ | 2.106 | 2.666 | 3.221 | 2.692 | 2.467 | 1.251 | **3.835** | 4.757 | 0.806 |
-| $0.15$ | 2.204 | 2.608 | 3.451 | 3.115 | 2.266 | 1.241 | **3.804** | 4.624 | 0.823 |
-| $0.25$ | 2.337 | 2.627 | 3.728 | 3.607 | 2.074 | 1.202 | **3.782** | 4.505 | 0.840 |
-| $0.35$ | 2.504 | 2.726 | 4.041 | 4.168 | 1.900 | 1.139 | **3.770** | 4.407 | 0.856 |
-| $0.45$ | 2.719 | 2.915 | 4.412 | 4.847 | 1.735 | 1.057 | **3.764** | 4.328 | 0.870 |
-| $0.50$ | 2.851 | 3.051 | 4.630 | 5.256 | 1.652 | 1.009 | **3.764** | 4.298 | **0.876** |
-
-> **Conclusion.** $(\star)$ is satisfied for all $\varepsilon\in(0,\frac12]$ with a
-> **maximal ratio $0.876$**, i.e. a uniform margin of $\mathbf{14.2\%}$. Subject to the three
-> verifications V1–V3 of §6, we thus have $D<\Delta_G$, that is
-
-$$L(\kappa)<L_0\qquad\text{for all }\kappa\in(0,\tfrac12],$$
-
-> and, with the collapse of branches (Th. F of the previous document), for all complex
-> branches.
-
-**Where the margin goes.** Two losses compensate each other. The upper bound of $\Sigma$ costs $+58\%$ on the exact value of $\mathcal I/\kappa$ ($2.438$ at $0^+$, bounded by $3.855$) ; and the threshold itself is lower bounded: exact versus lower bound, $4.889$ versus $4.889$ at $0^+$ (the lower bound of $\Delta_G$ is asymptotically optimal) but $4.729$ versus $4.298$ at $\varepsilon=\frac12$. Hence the shift of the constraining point towards $\varepsilon=\frac12$. The two reserves available if one of the verifications V1–V3 were to be weakened:
-1. weight envelope with three pieces instead of two ($\mathrm A(0^+)$: $2.626\to2.511$) ;
-2. upper bound $\mathcal N_B$ replaced by $\min(\mathcal N_B,\mathcal N_{\text{Th.M}})$ on $3\le\Omega\le8$ ($\mathrm B(\frac12)$: $1.009\to0.87$).
-They bring the margin to $\approx20\%$.
+The uniform bound $\mathcal I/\kappa\le3{,}797$ and the closure of $(\star)$ are proved in
+Parts VI–VII (Theorems Z, W, $\Lambda$, U and V1–V3). The zone decomposition
+$\{\Omega\le3\}$ / $\{\Omega\ge3\}$ with majorants $\mathcal N_A$, $\mathcal N_B$ is the
+one used there.
 
 ---
 
@@ -1461,7 +1002,10 @@ They bring the margin to $\approx20\%$.
 
 ## EHP $d=3$ — analytic closure of V1, V2, V3
 
-*Continuation of Part IV. We establish the identity $|\Pi|=4|x-\varepsilon|$, then the lemmas V1, V2 and V3 (with the exact minimum of $a$ instead of $\underline a$). All constants are values of Beta functions or rational numbers; the decimals only serve to compare two numbers already bounded.*
+*Continuation of Part IV. We establish $|\Pi|=4|x-\varepsilon|$ and state V1–V3.
+**Definitive** proofs of V2/V3 (sign of $q'$, integer positivity, domain partition
+$g\ge2^{-4/3}$ / $g\le3^{-1/3}$, rational majorants) are in **Part VII**. Decimals in
+this Part V are either approximations of exact thresholds or a-posteriori checks.*
 
 ---
 
@@ -1533,47 +1077,52 @@ Write $\bigl(1-s\bigr)^{-1/2}-1=\dfrac{s}{\sqrt{1-s}\,(1+\sqrt{1-s})}=s\,k(s)$, 
 with $k(s)=\frac1{y+y^2}$, $y=\sqrt{1-s}$.
 
 > **Proposition V1.** For all $\varepsilon\in(0,\frac12]$, with
-$m_0:=\int_0^1(1-s^2)^{-5/6}ds=\frac12B(\frac12,\frac16)=3.6429759\ldots$ and
-$\kappa_N:=\int_{1/2}^1|N|\le0.4469$ :
+> $m_0:=\int_0^1(1-s^2)^{-5/6}ds=\frac12B(\frac12,\frac16)$ and
+> $\kappa_N:=\int_{1/2}^1|N|$ (Part VII §4.4: $\kappa_N<0{,}4469$):
 
 $$\boxed{\;E(\varepsilon)\ \le\
 \frac{2\,\varepsilon^{5/6}}{3\,(1-\varepsilon)^{1/3}}\cdot
 \frac{m_0+\sqrt{1-\varepsilon}\,(m_0-3)}{1+\sqrt{1-\varepsilon}}
 \;+\;\Bigl[(1-\varepsilon)^{-1/2}-1\Bigr]\kappa_N\;}$$
-In particular $E(\varepsilon)\le\frac95\varepsilon^{5/6}+\frac1{100}\varepsilon^{5/6} \le1.81\,\varepsilon^{5/6}$ on $(0,\frac15]$.
+
+In particular, with the **rational** majorants of Part VII §4
+($m_0<3{,}64306$, $\kappa_N<0{,}4469$), one gets on $\varepsilon\in(0,\frac15]$ the certified form
+$$
+E(\varepsilon)\ \le\ \frac95\varepsilon^{5/6}+\frac1{100}\varepsilon^{5/6}
+=\frac{181}{100}\,\varepsilon^{5/6}.
+$$
+(The shorthand “$1{,}81\,\varepsilon^{5/6}$” means exactly $\frac{181}{100}\varepsilon^{5/6}$.)
 
 *Proof.* **(a) Part $\upsilon\in(\frac12,1)$.** There $\varepsilon\upsilon\le\varepsilon$, hence
 $(1-\varepsilon\upsilon)^{-1/2}-1\le(1-\varepsilon)^{-1/2}-1$, whence the second term. For
-$\kappa_N$: since $(1-\upsilon)^{-1/2}$ is convex, on $[0,\frac12]$ we have
+$\kappa_N$: since $(1-t)^{-1/2}$ is convex on $[0,\frac12]$,
 $(1-t)^{-1/2}\le1+2(\sqrt2-1)t$, so
 $$\kappa_N=\int_0^{1/2}\!\frac{t^{-1/3}}{\sqrt{1-t}}dt-\int_{1/2}^1\!\upsilon^{-5/6}d\upsilon
-\le\tfrac32 2^{-2/3}+2(\sqrt2-1)\tfrac35 2^{-5/3}-6(1-2^{-1/6})=0.44690\ldots$$
+\le\tfrac32 2^{-2/3}+2(\sqrt2-1)\tfrac35 2^{-5/3}-6(1-2^{-1/6}).$$
+(Integer form of this chord bound: Part VII §4.4.)
 
-**(b) Part $\upsilon\ge1$.** There $|N(\upsilon)|=\psi(\upsilon)/\upsilon$, so, with $s:=\varepsilon\upsilon$ :
-$$\int_1^{1/\varepsilon}\!|N|\,\frac{\varepsilon\upsilon}{\sqrt{1-\varepsilon\upsilon}\,(1+\sqrt{1-\varepsilon\upsilon})}\,d\upsilon \le\frac{\varepsilon^{5/6}}{3}\int_{\varepsilon}^{1}\frac{ds}{(1-s^{5/6})^{?}}$$
-with the change of variable $s=\varepsilon\upsilon$ and the inequality $\psi(\upsilon)\le\frac13(\upsilon-1)^{-5/6}$; then the fraction $\frac{s}{\sqrt{1-s}(1+\sqrt{1-s})}$ is increasing, hence $\le\frac{s}{\sqrt{1-s}(1+\sqrt{1-s})}\Big|_{\varepsilon}^{1}$? Then $m_0$ appears. $\square$
-**(b) Part $\upsilon>1$.** With $r_\varepsilon(\upsilon)=\varepsilon\upsilon\,k(\varepsilon\upsilon)$ and Lemma $\psi$, then $\omega=\varepsilon\upsilon$:
+**(b) Part $\upsilon>1$.** With $r_\varepsilon(\upsilon)=\varepsilon\upsilon\,k(\varepsilon\upsilon)$ and Lemma $\psi$:
 $$\int_1^{1/\varepsilon}\!\!|N|r_\varepsilon\,d\upsilon
-=\int_1^{1/\varepsilon}\!\!\psi(\upsilon)\,\varepsilon\,k(\varepsilon\upsilon)d\upsilon
+=\int_1^{1/\varepsilon}\!\!\psi(\upsilon)\,\varepsilon\,k(\varepsilon\upsilon)\,d\upsilon
 \le\frac13\int_\varepsilon^1\Bigl(\frac\omega\varepsilon-1\Bigr)^{-5/6}\!k(\omega)\,d\omega
 =\frac{\varepsilon^{5/6}}3\,I(\varepsilon),\quad
-I(\varepsilon)=\int_\varepsilon^1\frac{k(\omega)\,d\omega}{(\omega-\varepsilon)^{5/6}} .$$
+I(\varepsilon)=\int_\varepsilon^1\frac{k(\omega)\,d\omega}{(\omega-\varepsilon)^{5/6}},$$
+where $\omega=\varepsilon\upsilon$.
 
 **(c) Closed form of $I$.** The change $\omega=1-y^2$ ($d\omega=-2y\,dy$,
-$k=\frac1{y(1+y)}$) then $y=\sqrt{c}\,s$, $c:=1-\varepsilon$, gives the **exact** identity
-$$I(\varepsilon)=2\int_0^{\sqrt c}\frac{(c-y^2)^{-5/6}}{1+y}dy
+$k=\frac1{y(1+y)}$) then $y=\sqrt{c}\,s$, $c:=1-\varepsilon$, gives
+$$I(\varepsilon)=2\int_0^{\sqrt c}\frac{(c-y^2)^{-5/6}}{1+y}\,dy
 =\frac{2}{c^{1/3}}\,\Phi(c),\qquad
 \Phi(c):=\int_0^1\frac{(1-s^2)^{-5/6}}{1+\sqrt c\,s}\,ds .$$
 
-**(d) Upper bound for $\Phi$.** With $b=\sqrt c$, the identity
+**(d) Upper bound for $\Phi$.** With $b=\sqrt c$,
 $\frac1{1+bs}=\frac1{1+b}+\frac{b(1-s)}{(1+b)(1+bs)}$ and $1+bs\ge1$ give
 $$\Phi(c)\le\frac1{1+b}\Bigl[m_0+b\int_0^1(1-s)(1-s^2)^{-5/6}ds\Bigr]
 =\frac{m_0+b\,(m_0-3)}{1+b},$$
-since $\int_0^1 s(1-s^2)^{-5/6}ds=3$. (Loss $\le4\%$: at $c=1$, $2.1430$ vs $2.0572$.) $\square$
+since $\int_0^1 s(1-s^2)^{-5/6}ds=3$. Combining (a)–(d) yields the boxed bound. $\square$
 
-*Check: the bound equals $1.451\,\varepsilon^{5/6}$ as $\varepsilon\to0$ (exact value
-$1.3715\,\varepsilon^{5/6}$), $1.735$ at $\varepsilon=0.15$, $1.801$ at $\varepsilon=0.2$, and dominates
-the exact value of $E/\varepsilon^{5/6}$ ($\le1.18$) everywhere.*
+*A posteriori check (not part of the proof):* the bound is about $1{,}451\,\varepsilon^{5/6}$ as
+$\varepsilon\to0$ (exact $E/\varepsilon^{5/6}\to1{,}3715$), and stays above the true $E/\varepsilon^{5/6}$ on $(0,\frac12]$.
 
 ### 2. V2: rational parametrization of $A^\sharp$, and correction of Corollary M$_A$
 
@@ -1588,9 +1137,8 @@ either. The parametrization below repairs **all** of the corollary at once.
 
 #### 2.2 The parametrization
 
-> **Lemma P.** On $\{|\zeta|=\sigma\}$, $\xi_+=\max|P|^2$ satisfies
-$\xi_+^3-\xi_+^{3}\cdot0=\dots$ precisely: $y:=\xi_+^3$ is a root of
-$y^2-y(1+2\sigma)+\sigma^2=0$. Setting $\sqrt{1+4\sigma}=1+2p$ ($p\ge0$):
+> **Lemma P.** On $\{|\zeta|=\sigma\}$, $\xi_+=\max|P|^2$ satisfies: writing $y:=\xi_+^3$,
+> $y$ is a root of $y^2-y(1+2\sigma)+\sigma^2=0$. Setting $\sqrt{1+4\sigma}=1+2p$ ($p\ge0$):
 
 $$\boxed{\;\sigma=p(1+p),\qquad \xi_+=(1+p)^{2/3},\qquad
 A^\sharp=\xi_++\frac{g^2}{\xi_+}=(1+p)^{2/3}+p^{2/3}\;}$$
@@ -1636,27 +1184,29 @@ $$\frac{\sqrt g}{2\sqrt3}\,F
 $\frac{g}{s-g}=\frac{1-w}{2+w}$, $\frac{\sqrt g}{s^2}=\sqrt{\frac{w(1-w)}3}$ and
 $g^{-3/2}=3\sqrt3\,\sqrt w\,(1-w)^{-3/2}$; we divide $F$ by $2\sqrt3/\sqrt g$. $\square$
 
-> **Proposition V2.** $\mathcal C(w)\ge q(\sqrt w)$ where
+> **Proposition V2 (preparatory statement).** $\mathcal C(w)\ge q(\sqrt w)$ where
+>
+> $$
+> q(W)=\Bigl(1-\sqrt{\tfrac23}\Bigr)-\tfrac58W+\tfrac34\sqrt{\tfrac23}\,W^2
+> -\tfrac38\sqrt{\tfrac23}\,W^4,
+> $$
+> $q$ is strictly decreasing on $[0,\frac12]$, and $q(\frac12)>0$. Hence $\mathcal C>0$ for
+> all $w\le\frac14$, i.e. all $g\ge2^{-4/3}$ — in particular on the whole zone
+> $\Omega\le3$ ($g\ge3^{-1/3}\subset\{g\ge2^{-4/3}\}$).
 
-$$q(W)=\Bigl(1-\tfrac{\sqrt2}{\sqrt3}\Bigr)-\tfrac58W+\tfrac{3\sqrt2}{4\sqrt3}W^2-\tfrac{3\sqrt2}{8\sqrt3}W^4
-=0.183503-0.625\,W+0.612373\,W^2-0.306186\,W^4,$$
-$q$ is decreasing and $q(\frac12)=0.00496>0$. Hence $\mathcal C>0$, i.e. **V2 is true, for
-all $w\le\frac14$**, that is all $g\ge0.39685$ — in particular on
-$[3^{-1/3},+\infty)$, where $w\le w_0=s_0^{-3}=0.085092$ ($W_0=0.29171$, $q(W_0)=0.0511$).
+*Sketch (full algebraic proof: Part VII §2.4).* The estimates
+$(1-w)^{-3/2}\ge1$, $\sqrt{w(1-w)}\le\sqrt w$, and the Taylor majorant of
+$f(w)=\frac{1-w}{2+w}$ give $\mathcal C(w)\ge q(W)$. For the derivative,
 $$
+q'(W)=-\frac58+\frac32\sqrt{\tfrac23}\,W(1-W^2),
+$$
+and $\frac32\sqrt{\frac23}=\sqrt{\frac32}<\frac54$ with $W(1-W^2)\le\frac12$ yields
+$q'(W)<0$ on $[0,\frac12]$ (no vanishing denominator). Positivity of $q(\frac12)$ is the
+integer inequality $264^2>6\cdot107^2$ (Part VII §2.4 (iv)). $\square$
 
-*Proof.* $(1-w)^{-3/2}\ge1$ and $\sqrt{w(1-w)}\le\sqrt w=W$. For the last term:
-$f(w)=\frac{1-w}{2+w}$ satisfies $f(0)=\frac12$, $f'(0)=-\frac34$, $f''=\frac6{(2+w)^3}\le\frac34$,
-hence $f\le\frac12-\frac34w+\frac38w^2=\frac12\bigl(1-\frac32w+\frac34w^2\bigr)$; then
-$\sqrt{1-x}\le1-\frac x2$ with $x=\frac32w-\frac34w^2\in[0,1]$ gives
-$\sqrt f\le\frac1{\sqrt2}(1-\frac34w+\frac38w^2)$, and
-$\frac2{\sqrt3}\cdot\frac1{\sqrt2}=\frac{\sqrt2}{\sqrt3}=0.816497$. Monotonicity:
-$q'(W)=-\frac58+\frac{3\sqrt2}{2\sqrt3}W(1-W^2)$ and
-$\frac{3\sqrt2}{2\sqrt3}W\le0.6124<\frac58$ for $W\le\frac12$. $\square$
-
-This result **completely replaces** Corollary M$_A$ (segment $g\ge0.755$ included, whose
-proof was faulty) and extends it to $g\ge0.397$: one could move the boundary
-$\Omega=3$ up to $\Omega\approx16$, a reserve not used here.
+The exact threshold used in the closure is $g\ge2^{-4/3}$ (which covers
+$\Omega\le3$). Decimal cutoffs such as $0{,}755$ or $0{,}397$ are **not** part of the
+logical statement.
 
 ---
 
@@ -1753,15 +1303,18 @@ $$
 +\frac38a_{\min}^{-5/2}
 \ \le\ \frac34.
 $$
-**Proposition V3.** $\Xi(g)\le\frac34$ on $(0,3^{-1/3}]$. More precisely
+**Proposition V3 (preparatory).** $\Xi(g)\le\frac34$ on $(0,3^{-1/3}]$. More precisely
 $$
 \Xi(g)\ \le\ \tfrac38\,Z(g)+\tfrac38\,a_{\min}^{-5/2},
 $$
 with
 $$
-Z(g)=2g+\tfrac23g^2-\tfrac{43}{36}g^3-\tfrac32g^4-g^5-\tfrac29g^6,
+Z(g)=2g+\tfrac23g^2-\tfrac{43}{36}g^3-\tfrac32g^4-g^5-\tfrac29g^6.
 $$
-and $Z\le\frac{14}{15}$ on $(0,3^{-1/3}]$, which gives $\Xi\le0{,}7249<\frac34$.
+**Definitive** bound (Part VII §3.3): $Z\le\frac{15}{16}$ and
+$\Xi\le\frac{93}{128}<\frac34$, with the partition of domains
+$\sigma\le\frac14$ / $\sigma\ge\frac14$, thresholds $g=2^{-2/3}$ and $g=3^{-1/3}$ kept **exact**
+(no reliance on rounded cutoffs $0{,}755$ or $0{,}63$).
 
 *Proof.* By Lemma R,
 $$
@@ -1800,36 +1353,30 @@ $\Xi\le\frac38 Z(2^{-2/3})+\frac38(2\cdot2^{-2/3})^{-5/2}=0{,}3287+0{,}2104=0{,}
 
 ### 4. Status of the chain
 
-| Element | Status after this round |
+| Element | Status |
 |---|---|
 | $\|\Pi\|=4\|x-\varepsilon\|$, $\kappa^2=\varepsilon(1-\varepsilon)$ | **proved** (Lemma 0) |
 | Lemma $\psi$ ($\upsilon\|N\|\le\frac13(\upsilon-1)^{-5/6}$) | **proved** (exact factorization) |
 | V1 : $E\le\frac{2\varepsilon^{5/6}}{3(1-\varepsilon)^{1/3}}\frac{m_0+\sqrt{1-\varepsilon}(m_0-3)}{1+\sqrt{1-\varepsilon}}+[(1-\varepsilon)^{-1/2}-1]\kappa_N$ | **proved** |
-| $E\le\frac75\varepsilon^{5/6}$ (original statement) | **not proved** — replaced by $E\le1.81\varepsilon^{5/6}$ on $(0,\frac15]$, sufficient |
-| $\Delta_G\ge2^{1/3}[B\varepsilon^{1/6}-1.41\varepsilon]$ on $(0,\frac15]$ | **proved** |
-| $(\star)$ on $(0,\frac15]$ | **proved**, ratio $\le0.872$ (with $U=3.80$ from Th. U) |
-| $(\star)$ on $[\frac15,\frac12]$ | **proved** via Th. $\Lambda_{\mathrm{corde}}$, ratio $\le0.885$ |
-| $\mathcal I/\kappa\le3.797$ uniformly | **proved** (Th. Z, W, $\Lambda$, U of Part VI) |
-| Lemma P (parametrization $A^\sharp=m^2+n^2$, $n^3-m^3=1$) | **proved** |
-| Corollary M$_A$ / V2 | **proved** for $g\ge0.397$ (the old proof was **flawed**) |
-| Lemma $a_{\min}$, Lemma R | **proved** |
-| Corollary M$_B$ / V3 | **proved** ($\Xi\le0.725<\frac34$) |
+| $E\le\frac{181}{100}\varepsilon^{5/6}$ on $(0,\frac15]$ | **proved** (Prop. V1 + Part VII §4 rationals) |
+| $\Delta_G\ge2^{1/3}[B(\frac12,\frac23)\varepsilon^{1/6}-\varepsilon]$ on $(0,\frac12]$ | **proved** (Th. $\Delta'$) |
+| $(\star)$ on $(0,\frac15]$ / $[\frac15,\frac12]$ | **proved** in Part VI (Th. U + $\Delta'$ / chord) |
+| $\mathcal I/\kappa\le3{,}797$ | **proved** (Part VI: Th. Z, W, $\Lambda$, U) |
+| Lemma P, Prop. V2 ($g\ge2^{-4/3}$) | **definitive proof in Part VII §1–2** |
+| Lemma $a_{\min}$, Lemma R, Prop. V3 | **definitive proof in Part VII §3** |
+| Rational bounds for $B,\pi,m_0,\kappa_N,\ldots$ | **Part VII §4** |
 
-> **ERRATUM / FORWARD REFERENCE (round “V2–V3–constants”).** Sections 2 and 3 above are **fully
-> restated, corrected, and completed** in Part VII:
-> ($\xi_-=g$) but unnecessary: $\xi_+\xi_-\ge g^2$ **unconditionally**, hence $A^\sharp=m^2+n^2$
-> everywhere; (ii) in §2.3, Proposition V2 is reproved with the **full** positivity
-$264^2>6\cdot107^2$ and the exact domain $g\ge2^{-4/3}$ (instead of “$0{,}39685$”);
-> (iii) in §3.3, the bound $Z\le\frac{14}{15}$ is replaced by $Z\le\frac{15}{16}$ (the former
-> had only $4\cdot10^{-4}$ margin), hence $\Xi\le\frac{93}{128}<\frac34$; (iv) all
-> constants ($m_0$, $\kappa_N$, $B(\frac12,\frac23)$, …) are there bounded by rationals.
+> **Reading note.** Part V §2–3 is a **preparatory** account of V2/V3 (parametrization and
+> reduction). The **complete** sign/monotonicity arguments with integer inequalities
+> ($264^2>6\cdot107^2$, $Z\le\frac{15}{16}$, $\Xi\le\frac{93}{128}$) are in **Part VII**.
+> Do not treat a Part V summary line as a substitute for Part VII.
 
-**What remains (and only that) — updated.** The four quadratures $W_1,W_2,\Lambda_1, \Lambda_2$ **are now written and proved** (Part VI §1–3:
+**Closure of this branch.** The four quadratures $W_1,W_2,\Lambda_1, \Lambda_2$ **are written and proved** (Part VI §1–3:
 $W_1=\ln\frac{\sqrt3+\sqrt7}2+\frac\pi3$, $W_2=\frac{\sqrt7-1}2$, $W_3$ by a positive-term series,
 $\Lambda_1=\Lambda_{\log}=\ln\frac{16S_+^2S_-^2}9\le\ln\frac{256}9$, $\Lambda_2$
 reduced to $\Lambda_1$), with $\mathcal I/\kappa\le3.797<3.86$. **V2** (§2.3), **V3** (§3.3) and the rational bounds of the
-constants are now also proved: Part VII. Nothing
-**remains** in this branch (except the domain reduction, cited).
+constants are proved in Part VII. Nothing further
+**remains** in this analytic branch (except the domain reduction, cited).
 
 **Available margin reserves** (if one wishes to raise the $4\%$ of $\varepsilon=\frac15$):
 (i) three-piece weight envelope ($-4\%$ on $\mathrm A$); (ii) $\mathcal N_B$ replaced
@@ -1840,6 +1387,32 @@ $\sim0.15$ on the constant of V1).
 ---
 
 # Part VI — Quadratures and bound $\mathcal I/\kappa$
+
+## Index of named statements used in the closure
+
+| Name | Location | Statement (one line) |
+|------|----------|----------------------|
+| Th. $\Delta$, $\Delta'$ | Part IV §3 | Exact form / lower bound for $\Delta_G$ |
+| Prop. V1 | Part V §1; rationals in VII §4 | $E(\varepsilon)\le\frac{181}{100}\varepsilon^{5/6}$ on $(0,\frac15]$ |
+| Th. Z | Part VI §1 | Master reduction to $\mathcal I/\kappa$ and weight $w_\varepsilon$ |
+| Th. W | Part VI §2 | Zone $\Omega\le3$: closed $W_j$ and uniform $U_A$ |
+| Th. $\Lambda$ / Cor. $\Lambda_2$ | Part VI §3 | Zone $\Omega\ge3$: $\Lambda_{\log}$ and $U_B$ |
+| Th. U | Part VI §3.1 | $\mathcal I/\kappa\le U_A+U_B<3{,}80$ |
+| Prop. V2 | Part VII §2 | $\mathcal C(w)\ge q(\sqrt w)>0$ for $w\in[0,\frac14]$ |
+| Prop. V3 | Part VII §3 | $\Xi(g)\le\frac{93}{128}<\frac34$ on $(0,3^{-1/3}]$ |
+
+### Domain partition for the radial majorants (exact thresholds)
+
+| Region | Exact condition | Tool |
+|--------|-----------------|------|
+| Zone A | $\Omega\le3\iff g\ge3^{-1/3}$ | $\mathcal N_A$, Th. W; covered by V2 since $3^{-1/3}>2^{-4/3}$ |
+| Zone B | $\Omega\ge3\iff g\le3^{-1/3}$ | $\mathcal N_B$, Th. $\Lambda$; V3 on $(0,3^{-1/3}]$ |
+| V2 domain | $g\ge2^{-4/3}\iff w\le\frac14$ | Prop. V2 (strictly contains Zone A) |
+| V3 domain | $0<g\le3^{-1/3}$ | Prop. V3 |
+| Split $\sigma=\frac14$ | $g=4^{-1/3}=2^{-2/3}$ | Lemma $a_{\min}$: $a_{\min}=(1-q)^{2/3}+q^{2/3}$ vs $2g$ |
+
+Decimals such as $0{,}397$ or $0{,}755$ appearing in preparatory text are **approximations** of
+$2^{-4/3}$ or former draft cutoffs; the **logical** thresholds are the exact powers above.
 
 ## EHP $d=3$ — quadratures $W_j,\Lambda_j$ and uniform bound $\mathcal I/\kappa\le 3{,}80$
 
@@ -2121,8 +1694,6 @@ $$\boxed{\ \frac{\mathcal I}\kappa\ \le\ U_A+U_B\ \le\ 2{,}1536+1{,}6434=3{,}797
 
 **Where the margin goes.** The exact value of $\mathcal I/\kappa$ increases from $3{,}3768$ ($\varepsilon\to0$) to $3{,}5174$ ($\varepsilon=\frac12$): the bound $3{,}797$ costs $8\%$ at worst, entirely due to Lemma W (zone A, $8\%$) and to $z^{-1/3}\le(\frac43)^{1/3}$ (zone B, $+43\%$ on a term that weighs $17\%$). By keeping the unestimated closed forms (i.e. exact $\Lambda_{\log}(\beta_0)$ and an additional split at $z=3$ of the $+$ branch, where $\int_3^{z_+}\frac{dz}{z\sqrt{P_+}}=\ln\frac{2+3\beta_0+2\sqrt{1+3\beta_0-9\kappa^2}}3$), we obtain $\sup_\varepsilon(\cdot)=3{,}7604$ — unnecessary here.
 
-**Correction of a typo in §5 of Part IV.** The antiderivative was written there as $J(\Omega_1)=4\sqrt3\Omega_1^{1/2}+\frac3{10}\Omega_1^{5/3}-\frac92\Omega_1^{2/3}$; the middle term is $\int\frac12d\Omega=\frac{\Omega_1}2$ and not $\frac3{10}\Omega_1^{5/3}$ (the latter would correspond to $\int\frac12\Omega^{2/3}d\Omega$). The error was **on the conservative side** ($J(3)$: $4{,}512$ instead of $4{,}140$), so the tables in §5 overestimated the truth; Theorem Z makes this calculation obsolete.
-
 ---
 
 ### 4. Lower bound of $\Delta_G$ by chords
@@ -2202,18 +1773,23 @@ $d=\frac{E^\sharp(\varepsilon)}{\varepsilon^{5/6}}-\frac25$, hence
 $$\text{seuil}_1(\varepsilon)=\frac{3\cdot2^{1/3}}2\,
 \frac{B(\frac12,\frac23)-d(\varepsilon)\varepsilon^{5/6}}{(1-\varepsilon)^{1/6}}.$$
 
-**Route 2 — $\varepsilon\in[\frac15,\frac12]$ (cord).** Corollary $\Delta_G^{\mathrm{cord}}$:
+**Route 2 — $\varepsilon\in(\frac15,\frac12]$ (cord).** Corollary $\Delta_G^{\mathrm{cord}}$:
 $\text{seuil}_2(\varepsilon)=\frac32\Delta_G^\flat(\varepsilon)/\kappa^{1/3}$.
+(At the cut $\varepsilon=\frac15$, Route 1 is retained; see the overlap check below.)
 
-| $\varepsilon$ | route | seuil $(\star)$ | $U/$seuil | marge |
+**Partition used in the proof** (no double counting):
+Route 1 on $(0,\frac15]$, Route 2 on $(\frac15,\frac12]$. At the single cut
+$\varepsilon=\frac15$ both lower bounds are available; the table below lists the
+**retained** route only.
+
+| $\varepsilon$ | retained route | seuil $(\star)$ | $U/$seuil | marge |
 |---|---|---|---|---|
 | $10^{-6}$ | V1 | $4.8893$ | $0.777$ | $22.3\%$ |
 | $0.01$ | V1 | $4.8510$ | $0.783$ | $21.7\%$ |
 | $0.05$ | V1 | $4.7417$ | $0.801$ | $19.9\%$ |
 | $0.10$ | V1 | $4.6169$ | $0.823$ | $17.7\%$ |
 | $0.15$ | V1 | $4.4902$ | $0.846$ | $15.4\%$ |
-| $0.20$ | V1 | $4.3560$ | $0.872$ | $12.8\%$ |
-| $0.20$ | cord | $4.2933$ | $0.885$ | $11.5\%$ |
+| $\frac15=0.20$ | V1 (retained at cut) | $4.3560$ | $0.872$ | $12.8\%$ |
 | $0.25$ | cord | $4.4587$ | $0.852$ | $14.8\%$ |
 | $0.30$ | cord | $4.5525$ | $0.835$ | $16.5\%$ |
 | $0.35$ | cord | $4.6076$ | $0.825$ | $17.5\%$ |
@@ -2221,7 +1797,13 @@ $\text{seuil}_2(\varepsilon)=\frac32\Delta_G^\flat(\varepsilon)/\kappa^{1/3}$.
 | $0.45$ | cord | $4.6564$ | $0.816$ | $18.4\%$ |
 | $0.50$ | cord | $4.6616$ | $0.815$ | $18.5\%$ |
 
-The two routes overlap widely: route 1 holds up to $\varepsilon\le0.37$ and route 2 holds from $\varepsilon\ge0.13$ (beyond, resp. below, they fail); we cut at $\frac15$. The constraining point is $\varepsilon=\frac15$, with **margin $11.5\%$**.
+**Overlap check at the cut (not a second table entry for the same claim).**
+At $\varepsilon=\frac15$, the chord formula also gives
+$\mathrm{seuil}_2\approx4.2933$ ($U/\mathrm{seuil}\approx0.885$, margin $\approx11.5\%$).
+This is a **different** lower bound (chord vs V1), not a conflicting value of the
+same quantity. Both exceed $U=3.80$; the retained closure uses the V1 row at
+$\varepsilon=\frac15$ (margin $12.8\%$). The worst retained margin on the sample is
+therefore **$12.8\%$** at the cut (not $11.5\%$).
 
 > **Theorem (conditional on V2, V3).** For all $\varepsilon\in(0,\frac12]$,
 
@@ -2465,11 +2047,9 @@ corresponds to $s\ge s_0=2.2745\ldots$, $w\le w_0=0.08510\ldots$, $W_0=0.2917\ld
 $q(W_0)>\frac1{20}$: the real margin is twenty times that of the limiting case $w=\frac14$. One can
 therefore move the frontier $\Omega=3$ up to $\Omega\approx16$ — unused reserve.
 
-**What this fixes.** The old proof of Corollary M$_A$ used
-“$\xi_+=g(1+\eta)$ with $\eta\le\frac1{3g^{3/2}}$”, **false** and in the wrong direction (the
-exact expansion is $\eta=\frac1{3\sqrt\sigma}+\frac1{18\sigma}+O(\sigma^{-3/2})$, and
-$\eta(\frac13)=0.6863>0.5774$). Proposition V2 replaces **all** of the corollary, including the
-segment $g\ge0.755$, without any asymptotic expansion.
+**Remark.** Proposition V2 is self-contained: it does not rely on an asymptotic
+expansion of $\xi_+=g(1+\eta)$. The zone $\Omega\le3$ is covered because
+$3^{-1/3}>2^{-4/3}$.
 
 ---
 
@@ -2697,65 +2277,86 @@ $$\kappa_N=\int_{1/2}^1\!\!|N|\,d\upsilon =\int_0^{1/2}\frac{dt}{t^{1/3}\sqrt{1-
 
 The quadratures of Theorem W and Theorem $\Lambda$ (Part VI) give $$U_A=2\Bigl(\sqrt3\,W_1+\tfrac12W_2-3\cdot4^{-1/3}W_3\Bigr),\qquad W_1=\ln\frac{\sqrt3+\sqrt7}2+\frac\pi3,\quad W_2=\frac{\sqrt7-1}2,$$ $$W_3\ \ge\ \Bigl(\tfrac34\Bigr)^{2/3}\sum_{k=0}^4\binom{4k}{2k}\frac{(9/16)^k}{16^k\,(2k+\frac23)} \ >\ 1{,}325664,\qquad U_B=\frac{3+7\cdot3^{-1/3}}{16}\ln\frac{256}9 .$$ Using only the bounds from §4.1–4.2 (upper bounds for $W_1,W_2,\ln\frac{256}9,3^{-1/3}$; lower bounds for $W_3$ and $4^{-1/3}$): $$U_A<2{,}15364,\qquad U_B<1{,}64334,\qquad \boxed{\ \frac{\mathcal I}\kappa\ \le\ U_A+U_B\ <\ 3{,}79697\ <\ 3{,}80\ }$$ — the bound $U=3{,}80$ of the chain is thus obtained **without any numerical evaluation**.
 
-#### 4.6 Requested verification: $\mathcal I/\kappa$ on a fine grid
+#### 4.6 A posteriori check of $\mathcal I/\kappa$ on a grid (not a proof)
 
-The bound $U$ is uniform by construction (Lemma W: monotonicity of the weight in $\beta_0$ for **every** $z$, the argument $\frac{1-r}{1+r}=\frac{\beta_0z}{1-\kappa^2z^2}\ge\beta_0z$ does not depend on $\varepsilon$). For information, the **exact** value of $\mathcal I/\kappa$:
+The bound $U$ is uniform by the analytic arguments of Lemma W / Theorems $\Lambda$, U.
+The following table records floating-point values of the **exact** integrand
+$\mathcal I/\kappa$ for information only; it does **not** replace the analytic bound
+$U<3{,}80$:
 
 | $\varepsilon$ | $10^{-8}$ | $10^{-4}$ | $10^{-2}$ | $0{,}05$ | $0{,}1$ | $0{,}2$ | $0{,}3$ | $0{,}4$ | $0{,}5$ |
 |---|---|---|---|---|---|---|---|---|---|
 | $\mathcal I/\kappa$ | $3{,}37676$ | $3{,}37708$ | $3{,}38922$ | $3{,}41810$ | $3{,}44347$ | $3{,}47867$ | $3{,}50088$ | $3{,}51337$ | $3{,}51742$ |
 
-The function is increasing, with supremum $3{,}51742$ at $\varepsilon=\frac12$: the proven bound $3{,}797$ has $8\%$ margin (sweep with step $\frac1{200}$: no exceedance).
+On this sample the values stay below $3{,}52$, hence below the proved $U=3{,}797$.
 
 #### 4.7 $(\star)$ with rational constants only
 
-Replacing everywhere $B,\pi,2^{1/3},m_0,\kappa_N$ by the bounds above **in the unfavorable direction** (lower bound of $B$ and upper bound of $m_0$ in the V1 route; upper bound of $B$ and lower bound of $\frac{6\pi}B$ in the chord route):
+Replacing everywhere $B,\pi,2^{1/3},m_0,\kappa_N$ by the bounds above **in the unfavorable direction** (lower bound of $B$ and upper bound of $m_0$ in the V1 route; upper bound of $B$ and lower bound of $\frac{6\pi}B$ in the chord route) yields the thresholds below. The comparison $U/$threshold is an **analytic** comparison of the uniform majorant $U=3{,}80$ to the **rational lower bounds** of the right-hand side of $(\star)$ (not a floating-point sweep of the true $\mathcal I$):
 
-| $\varepsilon$ | route | threshold$(\star)$ | $U/$threshold | margin |
+Same partition as Part VI §6: V1 on $(0,\frac15]$, chord on $(\frac15,\frac12]$.
+One retained row per $\varepsilon$ (no duplicate $\varepsilon=\frac15$ with two routes).
+
+| $\varepsilon$ | retained route | threshold$(\star)$ | $U/$threshold | margin |
 |---|---|---|---|---|
 | $10^{-6}$ | V1 | $4{,}88922$ | $0{,}7772$ | $22{,}3\%$ |
 | $0{,}05$ | V1 | $4{,}74164$ | $0{,}8014$ | $19{,}9\%$ |
 | $0{,}10$ | V1 | $4{,}61683$ | $0{,}8231$ | $17{,}7\%$ |
 | $0{,}15$ | V1 | $4{,}49006$ | $0{,}8463$ | $15{,}4\%$ |
-| $0{,}20$ | V1 | $4{,}35592$ | $0{,}8724$ | $12{,}8\%$ |
+| $\frac15$ | V1 | $4{,}35592$ | $0{,}8724$ | $12{,}8\%$ |
 | $0{,}25$ | chord | $4{,}45856$ | $0{,}8523$ | $14{,}8\%$ |
 | $0{,}30$ | chord | $4{,}55235$ | $0{,}8347$ | $16{,}5\%$ |
 | $0{,}40$ | chord | $4{,}63952$ | $0{,}8191$ | $18{,}1\%$ |
 | $0{,}50$ | chord | $4{,}66151$ | $0{,}8152$ | $18{,}5\%$ |
 
-Constraining point $\varepsilon=\frac15$: **margin $12{,}8\%$** (the loss due to rational bounds is $2\cdot10^{-4}$, invisible). Sweeps: no failure on $(0,\frac15]$ (V1 route, step $\frac1{2000}$) nor on $[\frac15,\frac12]$ (chord route, step $\frac1{1000}$).
+Constraining retained sample: $\varepsilon=\frac15$, margin **$12{,}8\%$** vs $U=3{,}80$.
+(Optional overlap: chord at $\varepsilon=\frac15$ gives threshold $\approx4{,}2933$, margin
+$\approx11{,}5\%$ — a different formula; both beat $U$.) Floating-point sweeps, when
+present, are **a posteriori only**.
 
 ---
 
-### 5. Summary: the chain is closed
+### 5. Summary of the retained claim
 
 | Element | Status |
 |---|---|
 | Domain reduction (critiques on $E$, $b\le0$) | **cited** (Eremenko–Hayman; Tao Prop. 1.2) — not reproven here |
 | $\|\Pi\|=4\|x-\varepsilon\|$, $\kappa^2=\varepsilon(1-\varepsilon)$ | proved (Lemma 0) |
-| Theorems C, D, E, Lemma E, Theorem M | proved + **audited** line by line |
-| Lemma P (rational parametrization, dominant branch) | **proved** (§1, version without disjunction) |
-| **V2** ($\Sigma\le2\sqrt{3g}+\frac1{2g}$, $g\ge3^{-1/3}$) | **proved** (§2; true already for $g\ge2^{-4/3}$) |
+| Theorems C, D, E, Lemma E, Theorem M | proved in Parts III–IV as written |
+| Lemma P (rational parametrization) | **proved** (§1) |
+| **V2** ($\Sigma\le2\sqrt{3g}+\frac1{2g}$, $g\ge3^{-1/3}$) | **proved** (§2; extends to $g\ge2^{-4/3}$) |
 | Lemma $a_{\min}$, $a_{\min}\ge1$ | **proved** (§3.1) |
-| Lemma R (exact rational upper bound) | **proved** (§3.3, polynomial identity) |
+| Lemma R (rational upper bound) | **proved** (§3.3) |
 | **V3** ($\Sigma-3\le\frac34g^2+\frac74g^3$, $g\le3^{-1/3}$) | **proved** (§3.4; $\Xi\le\frac{93}{128}<\frac34$) |
 | Theorems Z, W, $\Lambda$, U ($\mathcal I/\kappa\le3{,}797$) | proved (Part VI) |
 | Theorem $\Lambda_{\mathrm{corde}}$ | proved (same §4) |
-| V1 ($E\le1{,}81\varepsilon^{5/6}$ on $(0,\frac15]$) | proved (Part V §1) |
+| V1 ($E\le\frac{181}{100}\varepsilon^{5/6}$ on $(0,\frac15]$) | proved (Part V §1 + VII §4) |
 | Constants ($B$, $\pi$, logs, radicals, $\kappa_N$) | **bounded by rationals** (§4) |
-| Monotonicities / second derivatives of $L$ / machine certificates | **none** |
+| Python / grid diagnostics | **a posteriori only** |
 
-> **Theorem (EHP $d=3$, critical-on-$E$ family).** For every $\varepsilon\in(0,\frac12]$ (i.e. every $\kappa\in(0,\frac12]$, $\kappa^2=\varepsilon(1-\varepsilon)$), V2 and V3 validate the radial upper bound $\Phi$ of Theorem Z; Theorems W, $\Lambda$, U then yield $\mathcal I/\kappa\le3{,}797$; V1 and Theorem $\Lambda_{\mathrm{corde}}$ give the threshold. Hence
+> **Theorem (EHP $d=3$, critical-on-$E$ family — retained conclusion).**
+> For every $\varepsilon\in(0,\frac12]$ (i.e. every $\kappa\in(0,\frac12]$,
+> $\kappa^2=\varepsilon(1-\varepsilon)$), V2 and V3 validate the radial upper bound $\Phi$ of
+> Theorem Z; Theorems W, $\Lambda$, U yield $\mathcal I/\kappa\le3{,}797$; V1 and
+> Theorem $\Lambda_{\mathrm{corde}}$ give the threshold of $(\star)$. Hence
+>
+> $$\frac{\mathcal I}\kappa\ \le\ 3{,}797\ <\ \frac32\frac{\Delta_G}{\kappa^{1/3}}
+> \ \Longrightarrow\ D<\Delta_G\ \Longrightarrow\ L(\kappa)<L_0,$$
+>
+> with equality only at $\kappa=0$ ($p_0(z)=z^3-1$); and by Theorem F (Part III,
+> collapse of branches), $\ell(E(p))<L_0$ for every critical-on-$E$ family branch.
+> Combined with the **cited** domain reduction (Part I), this yields the conditional
+> Main theorem of Part 0.
 
-$$\frac{\mathcal I}\kappa\ \le\ 3{,}797\ <\ \frac32\frac{\Delta_G}{\kappa^{1/3}} \ \Longrightarrow\ D<\Delta_G\ \Longrightarrow\ L(\kappa)<L_0=\frac{6\cdot2^{1/3}\pi}{B(\frac12,\frac23)},$$
-with equality only at $\kappa=0$ ($p_0(z)=z^3-1$); and by Theorem F (collapse of branches), $\ell(E(p))<L_0$ for **every** family, all branches included.
-$$
+**Scope caveat.** The retained ingredients are Cardano, Cauchy–Schwarz, Taylor–Lagrange,
+convexity/concavity of explicit polynomials, series with positive terms of ratio
+$\le\frac12$, and finitely many integer inequalities (including $69696>68694$ for V2 and
+$9\,328\,657\,578<9\,375\,000\,000$ for V3). The document does **not** claim an
+unconditional proof from first principles of the domain reduction.
 
-Modulo the cited domain reduction (Eremenko–Hayman / Tao), the analytic proof for the case $d=3$ no longer contains: no machine certificate, no interval arithmetic, no unproven monotonicity, no unbounded constant. The only ingredients are: Cardano, Cauchy–Schwarz, Taylor–Lagrange, convexity/concavity of explicit polynomials, series with positive terms of ratio $\le\frac12$, and seven integer inequalities (including $69696>68694$ for V2 and $9\,328\,657\,578<9\,375\,000\,000$ for V3).
+*A posteriori checks (outside logical chain): scripts in `proof/python/`.*
 
-analytic closure *(critical-on-$E$ branch, $d=3$; domain reduction cited from the literature)*
-
-*A posteriori checks (outside logical chain): see Appendix A (`python/` subdirectory).*
+*Lean formalization / machine check: see Appendix B.*
 
 ---
 
@@ -2763,7 +2364,7 @@ analytic closure *(critical-on-$E$ branch, $d=3$; domain reduction cited from th
 
 These scripts are **not** part of the logical proof. They only re-check printed decimals,
 algebraic identities, and numerical margins after the analytic arguments are complete.
-All five files sit in the subdirectory `python/` next to this document
+All five files sit in the subdirectory `proof/python/` next to this document
 (`maths/leminiscates/proof/python/`).
 
 | Script | Brief description |
@@ -2776,7 +2377,7 @@ All five files sit in the subdirectory `python/` next to this document
 
 **Dependencies.** `numpy`, `scipy`, `mpmath`, and (for `check_V123.py`) `sympy`.
 
-**How to run** (from the `python/` subdirectory):
+**How to run** (from the `proof/python/` subdirectory):
 
 ```bash
 cd maths/leminiscates/proof/python
@@ -2809,9 +2410,11 @@ export PATH="$HOME/.elan/bin:$PATH"
 lake build LeanEhpD3
 
 # 2) Ensure there is no intentional hole (required)
-grep -RInE '\b(sorry|admit)\b' --include='*.lean' --exclude-dir=.lake .
+#    Note: `\bsorry\b` also matches inside "sorry-free"; use a tighter pattern:
+grep -RInE '(^|[^[:alnum:]_-])(sorry|admit)([^[:alnum:]_-]|$)' --include='*.lean' --exclude-dir=.lake .
 
-# 3) Optional bundled checklist (build + sorry scan + Conjecture.olean)
+# 3) Optional bundled checklist (build + sorry scan + Conjecture.olean;
+#    the lite native exe is best-effort and may SKIP on linker issues)
 bash scripts/verify_ehp_d3_lean.sh
 ```
 
@@ -2835,21 +2438,21 @@ Reading `LeanEhpD3/Conjecture.lean`:
 
 | Statement (Lean name) | Status |
 |-----------------------|--------|
-| Family / Route-1 chart comparison (`ehp_d3_family_*`, `master_gap`, $\Delta'$, zones, Theorem U ingredients, …) | **proved in Lean** (no `sorry`) on the window $\varepsilon\in(0,1/5]$ |
-| Full statement `ehp_d3` for every monic cubic | **conditional** on the structure `DomainReductionD3` (cited Part I: Eremenko–Hayman / Tao Prop. 1.2 + length identity with the Cardano reduction) |
-| Route 2 of Part VI ($\varepsilon\in[1/5,1/2]$, chord bound) | **not** the retained Lean closure window (see comments in `Conjecture.lean`) |
+| Family / Route-1 (`ehp_d3_family_*`, `master_gap`, $\Delta'$, zones, Th. U, …) | **proved in Lean** on $\varepsilon\in(0,1/5]$ only |
+| Route 2 / chord bound on $\varepsilon\in(\frac15,\frac12]$ | **fragment** without Lean holes (`DeltaRoute2`/`Chord`/`Lambda`/`Gap`): algebraic chord core; chord lemma; `Λ`/`Λ♯` + Beta recurrence `Beta32`/`Beta52`; change-of-variables; uniform `gap≥41/25⇒19/5<thr₂`; unconditional `gapFlat B16 (1/5)≥41/25`. Remaining: integrability for unconditional `Λ≤Λ♯`, widen `DomainReductionD3.window`, wire into `ehp_d3` |
+| Full `ehp_d3` for every monic cubic | **conditional** on `DomainReductionD3` (cited Part I); the Lean axiom also forces the reduction into the Route-1 window (`ε ≤ 1/5`) |
 
 **Correct claim after a green check:**
 
-> Lean 4 verifies the formalization of the critical-on-$E$ / Route-1 chain (`lake build LeanEhpD3` green, no `sorry`). The global EHP $d=3$ theorem for all monic cubics remains conditional on the cited axiom `DomainReductionD3`.
+> Lean verifies the Route-1 / family formalization (`lake build` green, no `sorry`). It does **not** certify Route 2, nor an unconditional EHP for all monic cubics.
 
-**Incorrect claim:**
+**Incorrect claims:**
 
-> “`lake build` succeeded ⇒ the EHP conjecture is fully proved with no hypothesis.”
+> “`lake build` ⇒ EHP fully proved”; or “Lean checks $(\star)$ on all $(0,\frac12]$.”
 
 ## B.3 Relation to this analytic document
 
-- This markdown file is the **analytic** companion; Appendix A (Python scripts in `python/`) remains **outside** the logical chain.
+- This markdown file is the **analytic** companion; Appendix A (Python scripts in `proof/python/`) remains **outside** the logical chain.
 - The Lean project formalizes (and machine-checks) the retained algebraic/analytic pieces of that chain, with Part I kept as a **named** hypothesis exactly as in the prose (“domain reduction cited”).
 - A `LEAN_VALIDATED` line in an AI dialogue log is **not** a certificate; only a local green `lake build` + `sorry`-free sources is.
 
@@ -2862,7 +2465,7 @@ are published at:
 
 **https://github.com/bertrandchatelet-rgb/ia/tree/main/EhpD3**
 
-See also the repository [`README.md`](README.md) in this folder.
+See also the repository [README.md](https://github.com/bertrandchatelet-rgb/ia/blob/main/EhpD3/README.md) in this folder.
 
 ---
 
