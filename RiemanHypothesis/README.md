@@ -181,9 +181,15 @@ article ↔ module correspondence is in `lean/docs/correspondence.md`.
 ## 5. Quick start
 
 ```bash
-# 0. Get the sources (published as a subdirectory of the `ia` repository)
+# 0. Get the sources. The materials live in the `RiemanHypothesis/` subdirectory of the `ia`
+#    repository; the /tree/main/RiemanHypothesis page cited in Appendix D is the web view, not
+#    a git URL — `git clone` takes the repository URL, the subdirectory is a plain path.
 git clone https://github.com/bertrandchatelet-rgb/ia.git
 cd ia/RiemanHypothesis           # from here on, this directory is the repository root
+
+#    lighter alternative, if this subdirectory is all you want (≈5 MB instead of ≈68 MB):
+#    git clone --depth 1 --filter=blob:none --sparse https://github.com/bertrandchatelet-rgb/ia.git
+#    cd ia && git sparse-checkout set RiemanHypothesis && cd RiemanHypothesis
 
 # 1. Build the Lean project (requires elan/lake; the toolchain is pinned)
 cd lean && lake build && cd ..
