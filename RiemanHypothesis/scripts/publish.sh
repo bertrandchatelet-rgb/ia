@@ -34,7 +34,7 @@ MESSAGE=""
 DRY_RUN=0
 CLEAN=0
 
-die() { printf 'publish.sh: %s\n' "$*" >&2; exit 1; }
+die() { local msg="$1" code="${2:-1}"; printf 'publish.sh: %s\n' "$msg" >&2; exit "$code"; }
 info() { printf '%s\n' "$*"; }
 
 usage() { awk 'NR>1 && /^#/ {sub(/^# ?/, ""); print; next} NR>1 {exit}' "$0"; exit 0; }
@@ -65,7 +65,7 @@ ROOT="$(git -C "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" rev-parse --show-
 # qui ne correspond à aucun commit local.
 if [ -n "$(git -C "$ROOT" status --porcelain)" ]; then
     git -C "$ROOT" status --short >&2
-    die "l'arbre de travail n'est pas propre : commitez (ou remisez) avant de publier"
+    die "l'arbre de travail n'est pas propre : commitez (ou remisez) avant de publier" 2
 fi
 
 [ -n "$SUBDIR" ] || die "sous-dossier cible vide"
