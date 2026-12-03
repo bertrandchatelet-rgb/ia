@@ -117,6 +117,16 @@ info "→ $FILES fichiers exportés ($SIZE) depuis $SHA \"$SUBJECT\""
 
 # --- commit dans le clone de travail ---------------------------------------
 git -C "$WORK" add -A -- "$SUBDIR"
+
+# Certains systèmes de fichiers (NTFS/drvfs, tmpfs exotiques) ignorent le bit exécutable :
+# `git add` y enregistrerait 100644 pour tout. On rétablit donc, depuis l'index local, le
+# mode exact de chaque fichier exécutable.
+git -C "$ROOT" ls-tree -r HEAD \
+    | awk -F'\t' '$1 ~ /^100755 / {print $2}' \
+    | while IFS= read -r path; do
+          git -C "$WORK" update-index --chmod=+x -- "$SUBDIR/$path"
+      done
+
 if git -C "$WORK" diff --cached --quiet; then
     info "rien à publier : $SUBDIR est déjà à jour avec $SHA"
     [ "$CLEAN" -eq 1 ] && rm -rf "$WORK"
